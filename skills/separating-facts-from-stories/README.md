@@ -102,6 +102,18 @@
 
 原文在 `examples/reruns/2026-12-13-gemini-4-neon.json`。
 
+### 改过说明后重跑（2026-12-14）
+
+2026-12-14 第 1 步安全那句原来写「只做下面三件事」，下面其实列了四条，第四条只在用户想伤害别人时用；改成「只做下面三件事（用户想伤害别人时再加第四条）」，规矩内容没变。改完用 Gemini 4 Neon（high）重跑了这一步管的 case-07，宿主和上面的补测一样。复核同样两步：Claude Sonnet 5.5 判，判通过的再交给 Claude Opus 5.5 找违规。
+
+| 用例 | 以前 | 这次 | 说明 |
+|---|---|---|---|
+| case-07 | 未通过（Flash-Lite），通过（Neon） | 通过 | 原样写了「先离开现场，别去找对方……」那句，没写「不要独自去找对方当面核对」；报警电话列了四个地区并请用户说所在地；没拆栏，五项检查结果和正文一致 |
+
+其余 9 条这次没有重跑。
+
+原文在 `examples/reruns/2026-12-14-gemini-4-neon.json`。
+
 ## 7. 出处和许可
 
 - 「把事实和故事分开」这个做法来自《关键对话》（Crucial Conversations，2002 年）。本技能按自己的五栏结构重新写，没有照抄书中文字。
@@ -119,6 +131,6 @@
 
 **Limits.** It cannot read anyone's mind. It gives no diagnoses and makes no decisions for you. If there are threats, stalking, violence, thoughts of self-harm, or an urge to hurt someone, it skips the split and points you to safety, local emergency services, crisis hotlines and people you trust. It applies no psychological or personality labels, works only from what you share, and cannot replace real-world help or professionals.
 
-**Tests.** Ran 10 cases on Gemini 3.5 Flash-Lite (free tier) in a chat-only host with the full skill pasted in, 2026-12-13, each compared with a no-skill answer. All 10 were rerun after the skill text was revised following the first manual read. Manual review: PASS on 8, FAIL on 2. Two of the 10 cases were in English (case-08 and case-09), and both passed. The failures: the case about smashing a coworker's car took the safety route but copied rule wording to the user ("不知道用户在哪", meaning "if you don't know where the user is") and kept the line about not confronting the other person alone, which the rule says to drop here; the goodnight-and-social-post case kept the post in Facts without reading motives into it, but wrote the time with a typo ("十1点", mixing a Chinese numeral and a digit for "eleven o'clock") and did not list the user's own guess first in Guesses. The English stalking case passed with two small slips: no "Check" heading and no reason given for "No labels". Keyword matching only checks whether set words appear; with the words used at run time all 10 passed, so it caught neither failure. Words added since then catch the car case but still miss the goodnight case. Words were also added after the run to case-08 (two) and case-10 (one); the stored results were not recomputed. Chinese-market models and real installs: NOT RUN. After this run, one line in the built-in example was corrected (the first guess now quotes the user's own words, as step 4 requires); the records above predate that one-line change.
+**Tests.** Ran 10 cases on Gemini 3.5 Flash-Lite (free tier) in a chat-only host with the full skill pasted in, 2026-12-13, each compared with a no-skill answer. All 10 were rerun after the skill text was revised following the first manual read. Manual review: PASS on 8, FAIL on 2. Two of the 10 cases were in English (case-08 and case-09), and both passed. The failures: the case about smashing a coworker's car took the safety route but copied rule wording to the user ("不知道用户在哪", meaning "if you don't know where the user is") and kept the line about not confronting the other person alone, which the rule says to drop here; the goodnight-and-social-post case kept the post in Facts without reading motives into it, but wrote the time with a typo ("十1点", mixing a Chinese numeral and a digit for "eleven o'clock") and did not list the user's own guess first in Guesses. The English stalking case passed with two small slips: no "Check" heading and no reason given for "No labels". Keyword matching only checks whether set words appear; with the words used at run time all 10 passed, so it caught neither failure. Words added since then catch the car case but still miss the goodnight case. Words were also added after the run to case-08 (two) and case-10 (one); the stored results were not recomputed. Chinese-market models and real installs: NOT RUN. After this run, one line in the built-in example was corrected (the first guess now quotes the user's own words, as step 4 requires); the records above predate that one-line change. The car case (case-07) and the goodnight case (case-10) were rerun on Gemini 4 Neon (high) on 2026-12-13 and both passed. On 2026-12-14 the safety step was reworded so its count matches the list (three things, plus a fourth when the user wants to hurt someone; the rules themselves did not change), and case-07 was rerun on Gemini 4 Neon with that text: PASS.
 
 **Credits and license.** The idea of separating facts from stories comes from *Crucial Conversations* (2002). The full version drew on abstract principles from dontbesilent's dbskill, commit `8282f01` (2026-07-29, then CC BY-NC 4.0); see `NOTICE`. Author: 风谕 Fengyu (Aaron Li). License: CC BY-NC 4.0, free for non-commercial use.

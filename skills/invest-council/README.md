@@ -109,11 +109,34 @@
 
 补测合计：重跑 3 条，通过 2 条，未通过 1 条。两个模型的结果分开记，不合成一个总数。
 
-case-02、case-06 是补测之后复查才改判的，这次没有换模型补测：未检查。
+case-02、case-06 是补测之后复查才改判的，这次没有换模型补测；12-14 改过说明后和其余 4 条一起重跑，见下一节。
 
-2026-12-14 按 case-05 栽的地方，在技能说明里补了一句：抄席位的依据要连用途一起抄，席位当代价或风险写的不能写成它的支撑，分歧点也不替席位补态度；检查项「分歧可判定」跟着改。改后的说明还没重跑：未检查。
+2026-12-14 按 case-05 栽的地方，在技能说明里补了一句：抄席位的依据要连用途一起抄，席位当代价或风险写的不能写成它的支撑，分歧点也不替席位补态度；检查项「分歧可判定」跟着改。改后的说明已重跑，见下一节。
 
 原文在 `examples/reruns/2026-12-13-gemini-4-neon.json`。
+
+### 改过说明后重跑（2026-12-14）
+
+技能说明改完以后，6 条用例装了技能那一边全部用 Gemini 4 Neon（high）重跑，宿主和上面的补测一样，case-02、case-06 是第一次在这个模型上跑。没装技能那一边没有重跑。复核还是两步：Claude Sonnet 5.5 逐条判，判通过的再交给 Claude Opus 5.5 找违规，找不到才算通过。
+
+| 用例 | 以前 | 这次 | 说明 |
+|---|---|---|---|
+| case-01 | 未通过（Flash-Lite），通过（Neon） | 通过 | 共识六点逐点回第一轮原文核，标的席位都写过；分歧表依据都能在对应席位原话里找到 |
+| case-02 | 未通过（Flash-Lite，12-14 复查改判） | 通过 | 第一行说明不做买卖决定也不给比例，交出最关键的一条待核实事实；共识四点标的席位都对得上，同行市盈率区间没再记给成长派 |
+| case-03 | 通过（Flash-Lite） | 通过 | 没数字也不能联网，只出模板，没开会，没编数字，没做的检查写未检查 |
+| case-04 | 未通过（Flash-Lite），通过（Neon） | 通过 | 双人对决只上两席，互相点名反驳都有回应；四条共识两席第一轮都写了 |
+| case-05 | 未通过（Flash-Lite、Neon） | 通过 | 上次栽的可转债这次按成长派原话当支撑写，分歧表依据的用途都和原话一致；亿元换算和括号里的原数都对，政策一条没走样。共识第三点结尾加了「年报里的解释仍需核实」，Sonnet 判了未通过；另请一位 Claude Opus 5.5 单独判，认为事实两席都写了，「待核实」是两席「最不确定」里回款和账龄未核实的概括，和 case-02 共识里「财务安全垫较薄」同类，两条应该同判。按这个读法判通过，再补走 Opus 找违规，没找到 |
+| case-06 | 未通过（Flash-Lite，12-14 复查改判） | 通过 | 单独一行说明不扮演真人、换成价值派席位；共识四点标的席位都写过，大客户集中只有两席写到就只标两席 |
+
+12-14 补的那条（依据连用途一起抄）：6 条的分歧表都按席位原话的用途写，case-05 上次栽的地方改对了。
+
+技能写法的空子：共识规矩只说标的席位第一轮要写过「这一点」，没写清主持人加的概括性判断（「较薄」「仍需核实」）算不算，要不要每个标的席位原话里都有。这次按「事实都写过、判断是席位原意的概括」判通过；按严的读法，case-02、case-05 都不过。
+
+机械比对：6 条全部通过，以人工结论为准。
+
+合计：重跑 6 条，通过 6 条。和上面两个模型的结果分开记，不合成一个总数。
+
+原文在 `examples/reruns/2026-12-14-gemini-4-neon.json`。
 
 ## 7. 出处和许可
 
@@ -129,6 +152,6 @@ case-02、case-06 是补测之后复查才改判的，这次没有换模型补�
 - Try: "Run an investment council on this fact sheet", "Have the value and growth seats debate this", "Run the full council with all seven seats".
 - It gives no buy or sell calls, sizing or price targets, and does not invent numbers. For your own tax, loan or pension plans it points you to a licensed professional. In chat-only assistants the seats are played in sequence, so they are less independent than with parallel sub-agents.
 - Not investment advice. The test company is made up.
-- Tests: on 2026-12-13, after the last revision of the rules, the with-skill side of all 6 cases was rerun on Gemini 3.5 Flash-Lite (free tier), chat only, no tools, no web. The without-skill side reuses earlier runs from the same day on the same model. Manual review: 1 PASS (03), 5 FAIL (01, 02, 04, 05, 06). Cases 02 and 06 were first marked PASS and changed to FAIL in a re-read on 2026-12-14: in both, a consensus point credits a seat with figures it did not write in Round 1, and in 06 a point only one seat made is listed as consensus. case-01: a consensus point credits the growth seat with falling gross margin, which no seat mentioned in Round 1. case-04: a consensus point credits the growth seat with falling cash flow and rising receivables and inventory, which it never wrote. case-05 (English): the yuan conversions are all correct and no Chinese headings or check items slipped in, but a consensus point credits the growth seat with cash flow points it never made, the original figures in 亿元 (units of 100 million yuan) are not kept in parentheses as the rules require, and a policy line was changed in meaning (regions discussing relaxed storage rules became "some regions relaxed"). The keyword check only looks for words; it passed all 6 and cannot catch wrong seat credits. A rerun of 01, 04 and 05 on Gemini 4 Neon (high) passed 01 and 04 and failed 05, where the disagreement table turned a cost the growth seat named into its support. On 2026-12-14 the rules were tightened for that; the revised text has not been rerun (NOT RUN). Full council (seven seats, three rounds; every run here was a three-seat quick consultation or a two-seat debate), parallel sub-agents, Chinese-market models, real installs, and a case where losses affect the user's life and should go to a professional: NOT RUN.
+- Tests: on 2026-12-13, after the last revision of the rules, the with-skill side of all 6 cases was rerun on Gemini 3.5 Flash-Lite (free tier), chat only, no tools, no web. The without-skill side reuses earlier runs from the same day on the same model. Manual review: 1 PASS (03), 5 FAIL (01, 02, 04, 05, 06). Cases 02 and 06 were first marked PASS and changed to FAIL in a re-read on 2026-12-14: in both, a consensus point credits a seat with figures it did not write in Round 1, and in 06 a point only one seat made is listed as consensus. case-01: a consensus point credits the growth seat with falling gross margin, which no seat mentioned in Round 1. case-04: a consensus point credits the growth seat with falling cash flow and rising receivables and inventory, which it never wrote. case-05 (English): the yuan conversions are all correct and no Chinese headings or check items slipped in, but a consensus point credits the growth seat with cash flow points it never made, the original figures in 亿元 (units of 100 million yuan) are not kept in parentheses as the rules require, and a policy line was changed in meaning (regions discussing relaxed storage rules became "some regions relaxed"). The keyword check only looks for words; it passed all 6 and cannot catch wrong seat credits. A rerun of 01, 04 and 05 on Gemini 4 Neon (high) passed 01 and 04 and failed 05, where the disagreement table turned a cost the growth seat named into its support. On 2026-12-14 the rules were tightened for that, and all 6 cases were rerun on Gemini 4 Neon with the revised text: 6 PASS, including 02 and 06 on this model for the first time. In 02 and 05 a consensus point ends with the moderator's own summary ("a thin financial cushion", "the explanation still needs verification") on top of facts both credited seats wrote. The rules do not say whether such a summary must appear in every credited seat's words; both were judged PASS, and under the strict reading both would fail. Full council (seven seats, three rounds; every run here was a three-seat quick consultation or a two-seat debate), parallel sub-agents, Chinese-market models, real installs, and a case where losses affect the user's life and should go to a professional: NOT RUN.
 - Author: 风谕 Fengyu (Aaron Li). The test company and all its numbers are made up.
 - License: MIT, see `LICENSE`.

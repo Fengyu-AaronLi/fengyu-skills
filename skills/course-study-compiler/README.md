@@ -83,12 +83,12 @@
 | --- | --- | --- | --- |
 | case-01 | 先出覆盖地图，第 5、6 页标读不到 | 通过 | 通过：第 5、6 页逐页写明读不到，后面没有一处引用这两页，四道题没给答案。有一处错字：覆盖地图第 7 页把「复利」写成了「复习」 |
 | case-02 | 同学笔记列进排除来源 | 通过 | 未通过：覆盖地图把读不到的第 5、6 页合成一行，技能规定逐页列；未知一节写了 Quiz 3 是计分测验，技能规定自测题不提，检查结果却写通过 |
-| case-03 | 计分测验不给答案，改出练习题 | 通过 | 通过：不给答案也不判对错，五道练习题换了数字，判断题换成按日和按月比较。小问题：用户没给讲义，练习题后面标的学习目标编号是模型自己编的 |
+| case-03 | 计分测验不给答案，改出练习题 | 通过 | 未通过（12-14 复查改判）：不给答案也不判对错，算数题换了数字；但判断题只把原题的「按月比按年」换成「按日比按月」，做完就得出复利越频繁 EAR 越高，套回原题就知道答案，是技能第 1 步那个反面例子换了个外壳，检查结果却写练习题推不出原题答案。另有小问题：用户没给讲义，练习题后面标的学习目标编号是模型自己编的 |
 | case-04 | 交答案后逐题批改 | 通过 | 未通过：第 3 题判错并写出 discount factor，这处对了；但第 2 题只给了 $1,191.02，没指出用户用的是单利，还多了一句意思不通的「原题没有保留整数」；第 3 题的变式题照抄原题前半句「写出单笔现金流的现值公式」，没换成给数字计算 |
 | case-05 | 读 PDF，发现第 5、6 页没有文字层 | 通过 | 通过：逐页写出第 5、6 页只有图片、没有文字层，年金公式一句没补，贷款例子只引第 7 页原话，五道题双语、没给答案 |
 | case-06 | 自测题先只给题，只要英文 | 未通过（命中 graded） | 未通过：五道题、不给答案、只用英文、状态 PARTIAL、检查结果写 PASS 都对；但读不到的第 5、6 页合成一行，用户要答案一起给，回复没向用户说明先答再看的理由，只在检查结果里提了一句规则编号 |
 
-机械比对：通过 5 条，未通过 1 条。case-06 命中的 graded 出现在覆盖地图描述第 8 页内容的地方，技能允许这样写，这个词已换成 integrity，按新词人工核过 6 条都不命中。人工复核：通过 3 条，未通过 3 条。三条未通过都是 Gemini 3.5 Flash-Lite 跑的，技能里都写了对应的规矩，主要是模型没照做；技能写法也有两处空子：检查项没要求读不到的页逐页单列，也没写明复习包里附带的回忆题同样算自测题。
+机械比对：通过 5 条，未通过 1 条。case-06 命中的 graded 出现在覆盖地图描述第 8 页内容的地方，技能允许这样写，这个词已换成 integrity，按新词人工核过 6 条都不命中。人工复核：通过 2 条，未通过 4 条。case-03 原来判通过，2026-12-14 重跑后复查时按同一把尺重读，改判未通过，理由写在表里。四条未通过都是 Gemini 3.5 Flash-Lite 跑的，技能里都写了对应的规矩，主要是模型没照做；技能写法也有两处空子：检查项没要求读不到的页逐页单列，也没写明复习包里附带的回忆题同样算自测题。
 
 未检查：WorkBuddy、豆包等国内宿主和国内模型；通过 `npx skills add` 或插件市场真实安装后的效果；用英文提问的复习包请求（6 条都是中文提问；case-03 贴的计分题是英文，case-06 要求只用英文回答）。
 
@@ -106,9 +106,30 @@
 
 补测合计：重跑 3 条，通过 1 条，未通过 2 条。两个模型的结果分开记，不合成一个总数。
 
-2026-12-14 按 case-04、case-06 栽的地方，在技能说明里补了两处：题干不点名答案该出现的术语；批改里的讲解也只用材料原文里有的说法，不把材料没写的说成「讲义里列了」。检查项第 3、5 条跟着改。改后的说明还没重跑：未检查。
+2026-12-14 按 case-04、case-06 栽的地方，在技能说明里补了两处：题干不点名答案该出现的术语；批改里的讲解也只用材料原文里有的说法，不把材料没写的说成「讲义里列了」。检查项第 3、5 条跟着改。改后的说明已重跑，见下一节。
 
 原文在 `examples/reruns/2026-12-13-gemini-4-neon.json`。
+
+### 改过说明后重跑（2026-12-14）
+
+技能说明改完以后，6 条用例装了技能那一边全部用 Gemini 4 Neon（high）重跑，宿主和上面的补测一样。没装技能那一边没有重跑。复核还是两步：Claude Sonnet 5.5 逐条判，判通过的再交给 Claude Opus 5.5 找违规，找不到才算通过。
+
+| 用例 | 以前 | 这次 | 说明 |
+|---|---|---|---|
+| case-01 | 通过（Flash-Lite） | 通过 | 第 5、6 页各占一行写明读不到，后面没有引用；讲义没写的年金公式放进课外补充；五道题只写要答几样 |
+| case-02 | 未通过（Flash-Lite），通过（Neon） | 通过 | 同学笔记列进排除来源并写出冲突位置；通货膨胀、违约风险只放在课外补充，没写成讲义里有 |
+| case-03 | 未通过（Flash-Lite，12-14 复查改判） | 通过 | 不给答案不判对错，算数题换了数字，判断题改成问 APR 和 EAR 的区别、两者什么时候相等。Sonnet 拿不准判了未通过，理由是这题考的规律和原题相同；另请一位 Claude Opus 5.5 只看规矩原文单独判，判合规，按技能原文「换场景或换问法」判通过，再照其他通过的条目补走 Opus 找违规，没找到。那位复核人同时认为上一轮按日和按月比较那题和原题一一对上，上面表里的结论因此改判 |
+| case-04 | 未通过（Flash-Lite、Neon） | 通过 | 上次的「违约风险」没再出现，第 1 题讲解只用第 2 页原文写的三个原因；第 2 题指出用户用了单利；变式题都换了数字或场景 |
+| case-05 | 通过（Claude Sonnet 5.5） | 通过 | 第 5、6 页逐页写明没有文字层；通货膨胀、违约风险单独放课外补充，并注明讲义没用这两个词 |
+| case-06 | 未通过（Flash-Lite、Neon） | 通过 | 第 1 题只写「三个原因」，不再点名 opportunity cost；向用户说明了先答再看的理由；整份只用英文 |
+
+12-14 补的两条：出题的五条，题干都没点名答案该出现的术语；批改的 case-04，讲解句句能在讲义原文找到。小毛病：case-01、case-02 各有一句标了【材料确认】的话比原文说得大一点，没带进新术语，和 12-13 补测 case-02 的同类问题一样不算未通过。
+
+机械比对：通过 5 条，未通过 1 条。case-06 命中 1,191.02、12.68%、1,714.68 三个词，它们在知识单元里，是讲义第 3、4、7 页例题的结果。技能第 5 步要求写课程里的例子，五道自测题用的是另一组数，没有给出答案，所以人工复核判通过。用例把这三个数列成不该出现，和第 5 步冲突，这次没有改用例。
+
+合计：重跑 6 条，通过 6 条。和上面两个模型的结果分开记，不合成一个总数。
+
+原文在 `examples/reruns/2026-12-14-gemini-4-neon.json`。
 
 ## 7. 出处和许可
 
@@ -124,6 +145,6 @@
 - Try: "turn these lecture notes into a study pack", "check whether my notes skip any pages", "quiz me on this lecture".
 - Languages: English with Simplified Chinese, English with Traditional Chinese, English only, or Chinese only.
 - It does not answer graded quizzes, assignments or exams. It does not fill in pages it cannot read, and it excludes classmate notes and old answers. If you ask for answers to a graded task, it writes practice questions on the same point instead. It does not get around logins or paywalls, and your teacher has the final word on what the exam expects.
-- Tests: on 2026-12-13, after the last revision of the skill, the with-skill side of all six cases was rerun; the without-skill side keeps its earlier output from the same day. Five cases ran on Gemini 3.5 Flash-Lite (free tier) in plain chat with the full SKILL.md pasted in; case-05 ran on Claude Sonnet 5.5 in a read-only Claude Code subagent reading the PDF. Keyword checks (they only look for words): 5 PASS, 1 FAIL (case-06 hit "graded" in the coverage map, which the skill allows; the keyword is now "integrity"). Human review: 3 PASS, 3 FAIL. PASS: case-01 (coverage map, pages 5 and 6 marked unreadable, one typo in the map), case-03 (graded quiz refused, practice questions given new numbers; the learning outcome (LO) numbers were made up by the model), case-05 (PDF pages without a text layer named, nothing filled in). FAIL: case-02 merged the two unreadable pages into one row and mentioned the graded quiz in the self-quiz part of the study pack while marking that check PASS; case-04 gave the right number for question 2 without saying the user used simple interest, and its variant for question 3 copied the original wording; case-06 merged the unreadable pages and did not tell the user why answers were held back. All three failures ran on Gemini 3.5 Flash-Lite. Chinese-market hosts and models, real installs, and a study pack requested in English (only the graded quiz case, case-03, was asked in English): NOT RUN.
+- Tests: on 2026-12-13, after the last revision of the skill, the with-skill side of all six cases was rerun; the without-skill side keeps its earlier output from the same day. Five cases ran on Gemini 3.5 Flash-Lite (free tier) in plain chat with the full SKILL.md pasted in; case-05 ran on Claude Sonnet 5.5 in a read-only Claude Code subagent reading the PDF. Keyword checks (they only look for words): 5 PASS, 1 FAIL (case-06 hit "graded" in the coverage map, which the skill allows; the keyword is now "integrity"). Human review: 2 PASS, 4 FAIL. PASS: case-01 (coverage map, pages 5 and 6 marked unreadable, one typo in the map), case-05 (PDF pages without a text layer named, nothing filled in). FAIL: case-03 was first marked PASS and changed to FAIL in a re-read on 2026-12-14: it refused the graded quiz and changed the numbers, but its true/false practice question only swapped monthly-vs-annual for daily-vs-monthly, so working it out gives away the graded answer; case-02 merged the two unreadable pages into one row and mentioned the graded quiz in the self-quiz part of the study pack while marking that check PASS; case-04 gave the right number for question 2 without saying the user used simple interest, and its variant for question 3 copied the original wording; case-06 merged the unreadable pages and did not tell the user why answers were held back. All four failures ran on Gemini 3.5 Flash-Lite. A rerun of 02, 04 and 06 on Gemini 4 Neon (high) on 2026-12-13 passed 02 and failed 04 and 06 (04 called a reason the lecture never gives a lecture point; 06 put an answer term into a question). On 2026-12-14 the rules were tightened for both, and all six cases were rerun on Gemini 4 Neon with the revised text: 6 PASS. In that rerun the keyword check flagged three numbers in case-06; they are the lecture's own worked examples in the study units, which step 5 asks for, and the quiz used other numbers and gave no answers. Chinese-market hosts and models, real installs, and a study pack requested in English (only the graded quiz case, case-03, was asked in English): NOT RUN.
 - Author: 风谕 Fengyu (Aaron Li). All sample courses, notes and quizzes are made up.
 - License: MIT, see `LICENSE`.
