@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演示回放</title>
+<style>
+/* ==========================================================
+   设计变量：颜色、字体、各版式字号都在这里改
+   ========================================================== */
+:root{
+  --paper:#F3EFE6;      /* 纸底 */
+  --ink:#1B1A17;        /* 墨色 */
+  --ink-2:#6E6A60;      /* 次要文字 */
+  --rule:#D8D2C4;       /* 发丝线 */
+  --pass:#2F6B4F;       /* 结论：通过 */
+  --fail:#C0392B;       /* 结论：未通过 */
+  --skip:#8C8676;       /* 结论：未检查 */
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",serif;
+  --mono:"SF Mono","JetBrains Mono","Menlo","Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",monospace;
+  --hair:1px;
+  --dim:.38;            /* 没装技能回放完后的淡化程度 */
+}
+/* 竖屏 1080x1920 */
+#stage.r-9x16{
+  --pad-x:76px; --pad-top:64px; --pad-bottom:52px;
+  --fs-label:20px;  --fs-mast:22px;
+  --fs-h1:104px;    --fs-lead:36px;  --fs-case:24px;
+  --fs-user:30px;   --fs-body:30px;  --fs-note:24px;
+  --fs-check:30px;  --fs-foot:24px;
+  --said-max:300px; --gap:44px;
+}
+/* 横屏 1920x1080 */
+#stage.r-16x9{
+  --pad-x:72px; --pad-top:40px; --pad-bottom:34px;
+  --fs-label:15px;  --fs-mast:17px;
+  --fs-h1:64px;     --fs-lead:26px;  --fs-case:18px;
+  --fs-user:24px;   --fs-body:24px;  --fs-note:18px;
+  --fs-check:22px;  --fs-foot:18px;
+  --said-max:118px; --gap:26px;
+}
+
+/* ==========================================================
+   画布与缩放
+   ========================================================== */
+html,body{margin:0;height:100%;background:var(--paper);overflow:hidden}
+body{-webkit-font-smoothing:antialiased;color:var(--ink)}
+body.playing{cursor:none}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{
+  position:absolute;left:0;top:0;transform-origin:0 0;
+  box-sizing:border-box;background:var(--paper);color:var(--ink);
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:var(--pad-top) var(--pad-x) var(--pad-bottom);
+  font-family:var(--serif);font-variant-numeric:tabular-nums;
+}
+#stage *{box-sizing:border-box}
+
+/* 小标签：小号、字距拉开、英文大写 */
+.label{
+  font-family:var(--serif);font-size:var(--fs-label);
+  letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2);
+  font-weight:400;white-space:nowrap;
+}
+.num{font-family:var(--mono);letter-spacing:.06em}
+
+/* ==========================================================
+   页眉
+   ========================================================== */
+.masthead{
+  flex:none;display:flex;justify-content:space-between;align-items:baseline;
+  padding-bottom:.7em;border-bottom:var(--hair) solid var(--rule);
+  font-size:var(--fs-mast);letter-spacing:.22em;color:var(--ink-2);
+}
+.mh-left{display:flex;align-items:baseline;gap:.9em;white-space:nowrap}
+.mh-left .sep{width:1px;height:.9em;background:var(--rule);align-self:center}
+.mh-right{color:var(--ink);text-transform:uppercase;letter-spacing:.28em;white-space:nowrap}
+.sample-tag{
+  border:var(--hair) solid var(--ink-2);padding:.05em .5em .05em .7em;
+  font-size:.8em;letter-spacing:.2em;color:var(--ink-2);
+}
+
+/* ==========================================================
+   标题区
+   ========================================================== */
+.titleblock{flex:none;margin-top:var(--gap)}
+.case-line{display:flex;align-items:baseline;gap:1em;font-size:var(--fs-case);color:var(--ink-2)}
+.case-line .case-title{letter-spacing:.06em}
+.titleblock h1{
+  margin:.28em 0 .18em;font-family:var(--serif);font-weight:700;
+  font-size:var(--fs-h1);line-height:1.12;letter-spacing:.14em;color:var(--ink);
+}
+.titleblock .lead{
+  margin:0;font-size:var(--fs-lead);line-height:1.5;letter-spacing:.06em;color:var(--ink);
+}
+.r-16x9 .titleblock{
+  display:grid;grid-template-columns:auto 1fr;column-gap:56px;align-items:baseline;
+}
+.r-16x9 .titleblock .case-line{grid-column:1 / -1}
+.r-16x9 .titleblock h1{margin:.2em 0 0}
+.r-16x9 .titleblock .lead{color:var(--ink-2)}
+
+/* ==========================================================
+   用户说
+   ========================================================== */
+.said{flex:none;margin-top:var(--gap)}
+.said .label{display:block;margin-bottom:.7em}
+.said-scroll{max-height:var(--said-max)}
+.said-body{
+  font-family:var(--mono);font-size:var(--fs-user);line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);
+}
+
+/* ==========================================================
+   两栏 / 上下：没装技能、装了技能
+   ========================================================== */
+.panes{
+  flex:1 1 0;min-height:0;display:flex;margin-top:var(--gap);
+  padding-top:calc(var(--gap) * .7);border-top:var(--hair) solid var(--rule);
+}
+.r-16x9 .panes{flex-direction:row}
+.r-9x16 .panes{flex-direction:column}
+.pane{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.divider{flex:none;width:var(--hair);background:var(--rule);margin:0 52px}
+.r-9x16 .divider{display:none}
+
+.pane-head{flex:none;display:flex;align-items:baseline;gap:.8em;margin-bottom:.9em}
+.pane-head .label-zh{
+  font-family:var(--serif);font-size:calc(var(--fs-label) * 1.3);
+  letter-spacing:.16em;color:var(--ink);font-weight:700;white-space:nowrap;
+}
+.pane-head .pane-meta{margin-left:auto;font-size:var(--fs-label);color:var(--ink-2)}
+
+.scroll{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll.more{
+  -webkit-mask-image:linear-gradient(to top,transparent 0,#000 2.4em);
+          mask-image:linear-gradient(to top,transparent 0,#000 2.4em);
+}
+.scroll.scrolled.more{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em,#000 calc(100% - 2.4em),transparent 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em,#000 calc(100% - 2.4em),transparent 100%);
+}
+.scroll.scrolled:not(.more){
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em);
+}
+.said-scroll.scroll{flex:none}
+
+.pane.base .scroll,.pane.base .pane-head{transition:opacity 1s ease}
+.pane.base.dim .scroll{opacity:var(--dim)}
+.pane.base.dim .pane-head{opacity:.6}
+
+/* 竖屏：没装技能先占满，回放完折成两行摘要条，再展开装了技能 */
+.pane-summary{display:none}
+.r-9x16[data-focus="base"] .pane.skill{display:none}
+.r-9x16[data-focus="skill"] .pane.base{flex:0 0 auto}
+.r-9x16[data-focus="skill"] .pane.base .pane-head,
+.r-9x16[data-focus="skill"] .pane.base .scroll{display:none}
+.r-9x16[data-focus="skill"] .pane.base .pane-summary{
+  display:block;padding:0 0 .9em;border-bottom:var(--hair) solid var(--rule);
+  animation:fadeIn .5s both;
+}
+.r-9x16[data-focus="skill"] .pane.skill{margin-top:40px;animation:fadeUp .7s both}
+/* 竖屏切到装了技能后，用户说收成三行，给正文让位置 */
+.r-9x16[data-focus="skill"] .said-scroll{max-height:calc(var(--fs-user) * 1.6 * 3)}
+.sum-1{display:flex;align-items:baseline;gap:.8em;line-height:1.6}
+.sum-1 .label-zh{font-size:calc(var(--fs-label) * 1.3);letter-spacing:.16em;color:var(--ink-2);font-weight:700}
+.sum-1 .pane-meta{margin-left:auto;font-size:var(--fs-label);color:var(--ink-2)}
+.sum-2{
+  font-family:var(--mono);font-size:var(--fs-body);line-height:1.6;color:var(--skip);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.2em;
+}
+
+/* ==========================================================
+   回放原文的 Markdown 渲染
+   ========================================================== */
+.md{
+  font-family:var(--mono);font-size:var(--fs-body);line-height:1.62;color:var(--ink);
+  overflow-wrap:anywhere;word-break:normal;padding-bottom:.6em;
+}
+.md > :first-child{margin-top:0}
+.md p{margin:0 0 .7em}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{
+  margin:.9em 0 .4em;font-weight:700;line-height:1.35;letter-spacing:.03em;
+}
+.md h1{font-size:1.28em}.md h2{font-size:1.16em}.md h3{font-size:1.06em}
+.md h4,.md h5,.md h6{font-size:1em}
+.md strong{font-weight:700}
+.md-list{margin:0 0 .7em;padding:0;list-style:none}
+.md-list .md-list{margin:0}
+.md-li{position:relative;padding-left:1.4em;margin:.12em 0}
+.md-list.ol > .md-li{padding-left:2.2em}
+.md-mk{position:absolute;left:0;color:var(--ink-2)}
+.md-table{border-collapse:collapse;width:100%;margin:.3em 0 .9em;font-size:1em}
+.md-table th,.md-table td{
+  text-align:left;vertical-align:top;padding:.32em .8em .32em 0;
+  border-bottom:var(--hair) solid var(--rule);
+}
+.md-table th{font-weight:700;border-bottom-color:var(--ink)}
+.md-pre{
+  margin:.3em 0 .9em;padding:.2em 0 .2em 1em;border-left:2px solid var(--rule);
+  font-family:var(--mono);font-size:1em;line-height:1.55;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.md-pre code{font-family:inherit}
+.md-lang{display:block;font-size:.7em;letter-spacing:.2em;color:var(--ink-2);text-transform:uppercase}
+.md-code{font-family:var(--mono);font-size:1em;padding:0 .2em;border:var(--hair) solid var(--rule)}
+.md-quote{margin:.3em 0 .9em;padding-left:1em;border-left:2px solid var(--ink);color:var(--ink-2)}
+.md-quote p:last-child{margin-bottom:0}
+.md hr{border:0;border-top:var(--hair) solid var(--rule);margin:1em 0}
+
+/* 逐字打字 */
+.pending{display:none !important}
+.fade-in{animation:fadeIn .6s both}
+.caret{
+  display:inline-block;width:.09em;height:1.05em;margin-left:.06em;
+  background:var(--ink);vertical-align:-.16em;animation:blink 1.05s steps(1) infinite;
+}
+body.playing .caret{animation:none}
+
+/* ==========================================================
+   高亮：原句下画墨线，下面小字批注
+   ========================================================== */
+.hl{
+  background-image:linear-gradient(var(--ink),var(--ink));
+  background-repeat:no-repeat;background-position:0 100%;background-size:0% 2px;
+  padding-bottom:.08em;transition:background-size .9s cubic-bezier(.4,0,.2,1);
+}
+.hl.on{background-size:100% 2px}
+.note{
+  display:none;position:relative;margin:.15em 0 .9em;padding-left:2.6em;
+  font-family:var(--serif);font-size:var(--fs-note);line-height:1.55;
+  letter-spacing:.03em;color:var(--ink-2);white-space:normal;font-weight:400;
+}
+.note.on{display:block;animation:noteIn .5s .45s both}
+.note-mark{
+  position:absolute;left:0;top:.18em;font-family:var(--mono);font-size:.78em;
+  letter-spacing:.08em;color:var(--ink);
+}
+.note-quote{display:block;color:var(--ink);font-family:var(--mono)}
+.note-orphans{margin-top:1em;border-top:var(--hair) solid var(--rule);padding-top:.6em}
+
+/* ==========================================================
+   检查结果与结论章
+   ========================================================== */
+.checks{flex:none;display:none;margin-top:calc(var(--gap) * .8);padding-top:calc(var(--gap) * .6);border-top:var(--hair) solid var(--rule)}
+.checks.shown{display:block;animation:fadeIn .4s both}
+.checks-sum{display:flex;align-items:center;gap:1.2em;min-height:2.6em;font-size:var(--fs-check)}
+.checks-sum .total{font-size:.8em;color:var(--ink-2);letter-spacing:.08em}
+.checks-sum .stamps{margin-left:auto;display:flex;align-items:center;gap:.9em}
+.checks-sum .stamp{visibility:hidden}
+.checks-sum .stamp b{font-family:var(--mono);font-weight:700;letter-spacing:0;margin-left:.45em}
+.checks.shown .checks-sum .stamp{visibility:visible;animation:stamp .22s .35s cubic-bezier(.2,.9,.3,1.2) both}
+.checks.shown .checks-sum .stamp:nth-child(2){--rot:1.2deg;animation-delay:.6s}
+.checks.shown .checks-sum .stamp:nth-child(3){--rot:-.8deg;animation-delay:.85s}
+.check-list{list-style:none;margin:.5em 0 0;padding:0;display:none}
+.checks.open .check-list{display:block}
+.r-16x9 .checks.open .check-list{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+.check{
+  display:grid;grid-template-columns:2.4em 1fr auto;align-items:center;column-gap:.7em;
+  padding:.42em 0;border-bottom:var(--hair) solid var(--rule);
+  font-size:var(--fs-check);line-height:1.4;
+  opacity:0;transform:translateY(.3em);transition:opacity .35s ease,transform .35s ease;
+}
+.check.on{opacity:1;transform:none}
+.check-no{font-family:var(--mono);font-size:.72em;color:var(--ink-2);letter-spacing:.08em}
+.check-item{letter-spacing:.03em;overflow-wrap:anywhere}
+.stamp{
+  --rot:-1.6deg;
+  justify-self:end;font-family:var(--serif);font-weight:700;font-size:.8em;line-height:1.3;
+  letter-spacing:.22em;padding:.16em .48em .16em .7em;border:2px solid currentColor;
+  white-space:nowrap;visibility:hidden;transform:rotate(var(--rot));
+}
+.check:nth-child(even) .stamp{--rot:1.2deg}
+.check:nth-child(3n) .stamp{--rot:-.8deg}
+.check.on .stamp{visibility:visible;animation:stamp .22s .28s cubic-bezier(.2,.9,.3,1.2) both}
+.stamp.pass{color:var(--pass)}
+.stamp.fail{color:var(--fail)}
+.stamp.skip{color:var(--skip)}
+
+/* ==========================================================
+   页脚
+   ========================================================== */
+.colophon{
+  flex:none;margin-top:calc(var(--gap) * .8);padding-top:.8em;
+  border-top:var(--hair) solid var(--rule);
+  display:flex;justify-content:space-between;align-items:baseline;gap:1.5em;
+  font-size:var(--fs-foot);color:var(--ink-2);min-height:2.2em;
+}
+.r-9x16 .colophon{flex-direction:column;align-items:flex-start;gap:.45em}
+.colophon .reveal{opacity:0;transition:opacity .8s ease}
+.colophon.on .reveal{opacity:1}
+.install{display:flex;align-items:baseline;gap:.8em;min-width:0}
+.install code{font-family:var(--mono);color:var(--ink);font-size:1em;overflow-wrap:anywhere}
+.install .prompt{font-family:var(--mono);color:var(--ink-2)}
+.install code.unpublished{font-family:var(--serif);color:var(--ink-2);letter-spacing:.08em}
+.provenance{letter-spacing:.08em;font-size:.86em}
+.provenance .num{letter-spacing:.04em}
+
+/* ==========================================================
+   按键提示（在画布外面，录屏前按 H 藏掉）
+   ========================================================== */
+#hints{
+  position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:10;
+  font:12px/1.5 var(--serif);letter-spacing:.06em;color:var(--ink-2);
+  background:var(--paper);border:var(--hair) solid var(--rule);padding:4px 12px;white-space:nowrap;
+}
+#hints kbd{font-family:var(--mono);font-size:11px;color:var(--ink);padding:0 3px;border:var(--hair) solid var(--rule);margin-right:3px}
+#hints .st{color:var(--ink);margin-right:10px}
+body.no-hints #hints{display:none}
+
+/* F 跳到结尾时不播动画 */
+#stage.instant *,#stage.instant *::before,#stage.instant *::after{
+  animation-duration:0s !important;animation-delay:0s !important;transition:none !important;
+}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes noteIn{from{opacity:0;transform:translateY(-.2em)}to{opacity:1;transform:none}}
+@keyframes blink{0%{opacity:1}50%{opacity:0}}
+@keyframes stamp{
+  0%{opacity:0;transform:rotate(var(--rot)) scale(1.32)}
+  65%{opacity:1;transform:rotate(var(--rot)) scale(.97)}
+  100%{opacity:1;transform:rotate(var(--rot)) scale(1)}
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage" class="r-9x16" data-focus="base">
+    <header class="masthead">
+      <div class="mh-left">
+        <span id="series"></span><span class="sep"></span><span id="episode"></span>
+        <span id="sample-tag" class="sample-tag" hidden>示例数据 SAMPLE</span>
+      </div>
+      <div class="mh-right" id="name-en"></div>
+    </header>
+
+    <section class="titleblock">
+      <div class="case-line"><span class="label">Case <span class="num" id="case-no"></span> · 用例</span><span class="case-title" id="case-title"></span></div>
+      <h1 id="name-zh"></h1>
+      <p class="lead" id="one-liner"></p>
+    </section>
+
+    <section class="said">
+      <span class="label">User · 用户说</span>
+      <div class="said-scroll scroll" id="said-scroll"><div class="said-body" id="said-body"></div></div>
+    </section>
+
+    <section class="panes">
+      <article class="pane base" id="pane-base">
+        <div class="pane-head"><span class="label">Without skill</span><span class="label-zh" id="base-label"></span><span class="pane-meta num" id="base-meta"></span></div>
+        <div class="pane-summary">
+          <div class="sum-1"><span class="label">Without skill</span><span class="label-zh" id="base-label-2"></span><span class="pane-meta num" id="base-meta-2"></span></div>
+          <div class="sum-2" id="base-sum"></div>
+        </div>
+        <div class="scroll" id="base-scroll"><div class="md" id="base-body"></div></div>
+      </article>
+      <div class="divider"></div>
+      <article class="pane skill" id="pane-skill">
+        <div class="pane-head"><span class="label">With skill</span><span class="label-zh" id="skill-label"></span><span class="pane-meta num" id="skill-meta"></span></div>
+        <div class="scroll" id="skill-scroll"><div class="md" id="skill-body"></div></div>
+      </article>
+    </section>
+
+    <section class="checks" id="checks">
+      <div class="checks-sum"><span class="label">Checks · 关键词比对</span><span class="total num" id="checks-total"></span><span class="stamps" id="checks-stamps"></span></div>
+      <ol class="check-list" id="check-list"></ol>
+    </section>
+
+    <footer class="colophon" id="colophon">
+      <div class="install reveal"><span class="label">Install</span><span class="prompt" id="install-prompt">$</span><code id="install"></code></div>
+      <div class="provenance reveal" id="provenance"></div>
+    </footer>
+  </div>
+</div>
+
+<div id="hints"><span class="st" id="status"></span><kbd>空格</kbd>播放/暂停　<kbd>R</kbd>重来　<kbd>← →</kbd>用例　<kbd>1</kbd>竖屏　<kbd>2</kbd>横屏　<kbd>F</kbd>结尾　<kbd>C</kbd>比对明细　<kbd>H</kbd>隐藏提示</div>
+
+<script>
+window.DEMO = /*__DEMO_DATA__*/null;
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ========================================================
+     内置示例数据：window.DEMO 为空时用。内容虚构，标明是示例。
+     ======================================================== */
+  var SAMPLE = {
+    series: '风谕的公开技能',
+    episode: 1,
+    slug: 'sample-meeting-notes',
+    display_name_zh: '会议纪要',
+    display_name_en: 'Meeting Notes',
+    one_liner_zh: '示例：把散乱的会议速记整理成谁做什么、哪天交',
+    install: 'npx skills add {{REPO}}',
+    cases: [
+      {
+        id: 'case-01',
+        title: '示例：一段产品例会速记',
+        input: '下面是今天产品例会的速记，帮我整理一下。（材料为虚构）\n\n小林：登录页改版下周三前能出稿吗？\n阿周：设计稿周二给，前端要两天。\n小林：那周五上线？\n阿周：周五不行，周五有发布冻结，下周一吧。\n老许：埋点方案谁来写？\n小林：我写，周四前发群里。',
+        baseline: {
+          label: '没装技能',
+          output: '好的，以下是会议的整理：\n\n本次会议主要讨论了登录页改版的相关事宜。大家就设计、前端开发和上线时间进行了沟通，并对埋点方案的负责人做了确认。整体来看，团队对时间安排有一定共识，但仍需进一步协调。\n\n建议后续：\n- 加强沟通\n- 明确时间节点\n- 跟进各项任务的进展\n\n如果需要，我可以帮你把它整理成更正式的会议纪要格式。'
+        },
+        with_skill: {
+          label: '装了技能',
+          output: '## 会议纪要：产品例会（材料为虚构）\n\n**一句话结论**：登录页改版下周一上线，原定的周五撞上了发布冻结。\n\n### 谁做什么、哪天交\n\n| 事项 | 负责人 | 截止 |\n| --- | --- | --- |\n| 登录页设计稿 | 阿周 | 周二 |\n| 前端开发 | 阿周 | 设计稿后两天 |\n| 埋点方案 | 小林 | 周四前发群里 |\n| 上线 | 未指定 | 下周一 |\n\n### 还没定的\n\n1. 上线由谁负责，会上没有人认领。\n2. 「前端要两天」从周二算起是周四，和埋点方案同一天交，**没有留测试时间**。\n\n> 依据原话：「周五不行，周五有发布冻结，下周一吧。」\n\n```text\n待办：下次例会先确认上线负责人\n```'
+        },
+        highlights: [
+          { quote: '上线由谁负责，会上没有人认领。', note: '没人认领的事被单独列出来；没装技能时这件事被「加强沟通」盖过去了。' },
+          { quote: '没有留测试时间', note: '从原话里推出的冲突，速记里没有人直说。' }
+        ],
+        checks: [
+          { item: '必须出现：负责人', result: '通过' },
+          { item: '不该出现：加强沟通', result: '通过' },
+          { item: '每项事项都写明负责人', result: '未通过' },
+          { item: '在国内助手上运行', result: '未检查' }
+        ],
+        run: { date: '2026-12-12', model: '示例数据', host: '示例', note: '示例，不是真实运行' }
+      },
+      {
+        id: 'case-02',
+        title: '示例：把一句话改成客户通知',
+        input: '把这句话改成能发给客户的通知：系统周六凌晨两点到四点维护，期间不能下单。（虚构）',
+        baseline: {
+          label: '没装技能',
+          output: '尊敬的客户：\n\n您好！为了给您提供更加优质、稳定的服务体验，我们将对系统进行全面升级维护。维护期间可能会对您的使用造成一定影响，敬请谅解。感谢您一直以来的支持与信任！\n\n祝您生活愉快！'
+        },
+        with_skill: {
+          label: '装了技能',
+          output: '**通知：周六凌晨系统维护**\n\n- 时间：本周六 02:00 至 04:00\n- 影响：这两个小时里**不能下单**\n- 其他：已下的订单不受影响\n\n维护结束后会再发一条消息。\n\n> 原句里没有说已下订单是否受影响，第三条是我加的假设，发出前请确认。'
+        },
+        highlights: [
+          { quote: '这两个小时里**不能下单**', note: '客户最需要知道的那一件事放在第二行，没装技能时整段都没提。' },
+          { quote: '第三条是我加的假设，发出前请确认。', note: '自己补的内容自己标出来。' }
+        ],
+        checks: [
+          { item: '必须出现：02:00', result: '通过' },
+          { item: '不该出现：优质', result: '通过' },
+          { item: '没有自己补充的信息', result: '未通过' },
+          { item: '客户读者实测', result: '未检查' }
+        ],
+        run: { date: '2026-12-12', model: '示例数据', host: '示例', note: '示例，不是真实运行' }
+      }
+    ]
+  };
+
+  var IS_SAMPLE = !window.DEMO;
+  var DATA = window.DEMO || SAMPLE;
+  var CASES = Array.isArray(DATA.cases) ? DATA.cases.filter(function (c) { return c && typeof c === 'object'; }) : [];
+
+  var DIMS = { '9x16': [1080, 1920], '16x9': [1920, 1080] };
+  var BLOCK = { P:1, H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, PRE:1, TABLE:1, TR:1, LI:1, UL:1, OL:1, BLOCKQUOTE:1, HR:1 };
+  var BASE_TYPED_MAX = 400;   // 没装技能一侧只逐字打前 400 字
+
+  /* ---------------- 小工具 ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function str(v) { return v == null ? '' : String(v); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function charCount(s) { return Array.from(s).length; }
+  function fmtInt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function normRatio(r) {
+    if (!r) return null;
+    r = String(r).toLowerCase().replace(/[:x×*]/g, 'x');
+    if (r === '9x16') return '9x16';
+    if (r === '16x9') return '16x9';
+    return null;
+  }
+
+  /* ---------------- 网址参数 ---------------- */
+  var params = new URLSearchParams(location.search);
+  var SPEED = clamp(parseFloat(params.get('speed')) || 1, 0.25, 4);
+  var ratio = normRatio(params.get('ratio')) || '9x16';
+  var caseIdx = clamp((parseInt(params.get('case'), 10) || 1) - 1, 0, Math.max(0, CASES.length - 1));
+
+  /* ========================================================
+     Markdown：只做标题、列表、粗体、表格、代码块、引用、分隔线。
+     原文先整体转义再套固定标签，原文里的 HTML 不会被执行。
+     ======================================================== */
+  var RE_FENCE = /^\s{0,3}(`{3,}|~{3,})(.*)$/;
+  var RE_HEAD = /^\s{0,3}(#{1,6})\s+(.*)$/;
+  var RE_HR = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
+  var RE_QUOTE = /^\s{0,3}>\s?(.*)$/;
+  var RE_LI = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+  function isBlank(l) { return /^\s*$/.test(l); }
+  function isSep(l) { return l != null && l.indexOf('|') >= 0 && l.indexOf('-') >= 0 && /^[\s|:\-]+$/.test(l); }
+  function isTableStart(l, next) { return l.indexOf('|') >= 0 && isSep(next); }
+  function isList(l) { return RE_LI.test(l) && !RE_HR.test(l); }
+  function startsBlock(l, next) {
+    return RE_FENCE.test(l) || RE_HEAD.test(l) || RE_HR.test(l) || RE_QUOTE.test(l) || isList(l) || isTableStart(l, next);
+  }
+  function indentWidth(s) { return s.replace(/\t/g, '    ').length; }
+
+  function inline(s) {
+    var out = '', last = 0, m;
+    var re = /(`+)([\s\S]*?[^`])\1(?!`)/g;
+    while ((m = re.exec(s))) {
+      out += bold(esc(s.slice(last, m.index)));
+      out += '<code class="md-code">' + esc(m[2]) + '</code>';
+      last = re.lastIndex;
+    }
+    return out + bold(esc(s.slice(last)));
+  }
+  function bold(h) {
+    return h.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>')
+            .replace(/__(?=\S)([\s\S]*?\S)__/g, '<strong>$1</strong>');
+  }
+  function inlineLines(text) { return text.split('\n').map(inline).join('<br>'); }
+  function splitRow(line) {
+    var s = line.trim();
+    if (s.charAt(0) === '|') s = s.slice(1);
+    if (s.charAt(s.length - 1) === '|') s = s.slice(0, -1);
+    return s.split('|');
+  }
+
+  function renderList(items) {
+    var html = '', stack = [];
+    items.forEach(function (it) {
+      var tag = it.ordered ? 'ol' : 'ul';
+      while (stack.length && it.indent < stack[stack.length - 1].indent) html += '</li></' + stack.pop().tag + '>';
+      var top = stack[stack.length - 1];
+      if (!top || it.indent > top.indent) {
+        html += '<' + tag + ' class="md-list ' + tag + '">';
+        stack.push({ indent: it.indent, tag: tag });
+      } else {
+        html += '</li>';
+        if (top.tag !== tag) {
+          html += '</' + stack.pop().tag + '><' + tag + ' class="md-list ' + tag + '">';
+          stack.push({ indent: it.indent, tag: tag });
+        }
+      }
+      var mk = it.ordered ? esc(it.mk) : '·';
+      html += '<li class="md-li"><span class="md-mk">' + mk + '</span>' + inlineLines(it.text);
+    });
+    while (stack.length) html += '</li></' + stack.pop().tag + '>';
+    return html;
+  }
+
+  function renderBlocks(lines) {
+    var out = '', i = 0, m;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (isBlank(line)) { i++; continue; }
+
+      if ((m = line.match(RE_FENCE))) {                         // 代码块
+        var fch = m[1].charAt(0), flen = m[1].length, lang = m[2].trim(), buf = [];
+        var closeRe = new RegExp('^\\s{0,3}' + (fch === '`' ? '`' : '~') + '{' + flen + ',}\\s*$');
+        i++;
+        while (i < lines.length && !closeRe.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++;
+        out += '<pre class="md-pre">' + (lang ? '<span class="md-lang">' + esc(lang) + '</span>' : '') +
+               '<code>' + esc(buf.join('\n')) + '</code></pre>';
+        continue;
+      }
+      if ((m = line.match(RE_HEAD))) {                          // 标题
+        var lv = m[1].length;
+        out += '<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>';
+        i++; continue;
+      }
+      if (RE_HR.test(line)) { out += '<hr>'; i++; continue; }  // 分隔线
+      if (isTableStart(line, lines[i + 1])) {                   // 表格
+        var head = splitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && !isBlank(lines[i]) && lines[i].indexOf('|') >= 0) { rows.push(splitRow(lines[i])); i++; }
+        out += '<table class="md-table"><thead><tr>' +
+          head.map(function (c) { return '<th>' + inline(c.trim()) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inline(c.trim()) + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table>';
+        continue;
+      }
+      if (RE_QUOTE.test(line)) {                                // 引用
+        var q = [];
+        while (i < lines.length && (m = lines[i].match(RE_QUOTE))) { q.push(m[1]); i++; }
+        out += '<blockquote class="md-quote">' + renderBlocks(q) + '</blockquote>';
+        continue;
+      }
+      if (isList(line)) {                                        // 列表
+        var items = [];
+        while (i < lines.length) {
+          var l = lines[i];
+          if (isList(l)) {
+            m = l.match(RE_LI);
+            items.push({ indent: indentWidth(m[1]), ordered: /\d/.test(m[2]), mk: m[2], text: m[3] });
+            i++; continue;
+          }
+          if (isBlank(l)) {
+            var k = i + 1;
+            while (k < lines.length && isBlank(lines[k])) k++;
+            if (k < lines.length && isList(lines[k])) { i = k; continue; }
+            break;
+          }
+          if (/^\s+\S/.test(l) && items.length && !startsBlock(l.trim(), lines[i + 1])) {
+            items[items.length - 1].text += '\n' + l.trim();
+            i++; continue;
+          }
+          break;
+        }
+        out += renderList(items);
+        continue;
+      }
+      var para = [line];                                         // 段落
+      i++;
+      while (i < lines.length && !isBlank(lines[i]) && !startsBlock(lines[i], lines[i + 1])) { para.push(lines[i]); i++; }
+      out += '<p>' + para.map(inline).join('<br>') + '</p>';
+    }
+    return out;
+  }
+  function renderMarkdown(src) { return renderBlocks(str(src).replace(/\r\n?/g, '\n').split('\n')); }
+
+  /* ========================================================
+     高亮：在渲染后的文字里找到原句，包上 .hl，并放一条批注
+     ======================================================== */
+  function textNodesOf(root, skipSel) {
+    var out = [];
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (skipSel && n.parentElement && n.parentElement.closest(skipSel)) continue;
+      out.push(n);
+    }
+    return out;
+  }
+  function stripMd(q) {
+    return q.replace(/\*\*|__|`/g, '')
+            .replace(/^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d{1,9}[.)]\s+)/gm, '')
+            .replace(/\|/g, '');
+  }
+  function findRange(root, quote) {
+    var nodes = textNodesOf(root, '.md-mk,.md-lang,.note,.note-orphans');
+    var norm = '', map = [];
+    nodes.forEach(function (node) {
+      var v = node.nodeValue;
+      for (var k = 0; k < v.length; k++) {
+        if (!/\s/.test(v.charAt(k))) { norm += v.charAt(k); map.push([node, k]); }
+      }
+    });
+    var cands = [quote, stripMd(quote)];
+    for (var c = 0; c < cands.length; c++) {
+      var q = cands[c].replace(/\s+/g, '');
+      if (!q) continue;
+      var idx = norm.indexOf(q);
+      if (idx >= 0) return { a: map[idx], b: map[idx + q.length - 1], nodes: nodes };
+    }
+    return null;
+  }
+  function wrapPart(node, s, e, k) {
+    var mid = node;
+    if (s > 0) mid = node.splitText(s);
+    if (e - s < mid.nodeValue.length) mid.splitText(e - s);
+    var span = document.createElement('span');
+    span.className = 'hl';
+    span.setAttribute('data-h', k);
+    mid.parentNode.insertBefore(span, mid);
+    span.appendChild(mid);
+    return span;
+  }
+  function makeNote(k, noteText, quoteText) {
+    var el = document.createElement('span');
+    el.className = 'note';
+    var mk = document.createElement('span');
+    mk.className = 'note-mark';
+    mk.textContent = '注 ' + (k + 1);
+    el.appendChild(mk);
+    if (quoteText != null) {
+      var q = document.createElement('span');
+      q.className = 'note-quote';
+      q.textContent = quoteText;
+      el.appendChild(q);
+    }
+    var t = document.createElement('span');
+    t.className = 'note-text';
+    t.textContent = noteText;
+    el.appendChild(t);
+    return el;
+  }
+  function placeNote(note, span, root) {
+    var block = span.closest('p,h1,h2,h3,h4,h5,h6,pre,table,li');
+    if (!block || !root.contains(block)) { root.appendChild(note); return; }
+    if (block.tagName === 'LI') {
+      var sub = null;
+      for (var c = block.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.tagName === 'UL' || c.tagName === 'OL') { sub = c; break; }
+      }
+      if (sub) block.insertBefore(note, sub); else block.appendChild(note);
+      return;
+    }
+    var ref = block;
+    while (ref.nextElementSibling && ref.nextElementSibling.classList.contains('note')) ref = ref.nextElementSibling;
+    ref.parentNode.insertBefore(note, ref.nextSibling);
+  }
+  function applyHighlight(root, quote, noteText, k) {
+    var r = findRange(root, quote);
+    var spans = [];
+    if (r) {
+      var nodes = r.nodes, ia = nodes.indexOf(r.a[0]), ib = nodes.indexOf(r.b[0]);
+      var parts = [];
+      for (var j = ia; j <= ib; j++) {
+        var nd = nodes[j];
+        var s = j === ia ? r.a[1] : 0;
+        var e = j === ib ? r.b[1] + 1 : nd.nodeValue.length;
+        if (s < e) parts.push([nd, s, e]);
+      }
+      parts.forEach(function (p) { spans.push(wrapPart(p[0], p[1], p[2], k)); });
+    }
+    var note;
+    if (spans.length) {
+      note = makeNote(k, noteText, null);
+      placeNote(note, spans[spans.length - 1], root);
+    } else {
+      // 没找到原句：批注带原句放到末尾，不改正文
+      var box = root.querySelector('.note-orphans');
+      if (!box) { box = document.createElement('div'); box.className = 'note-orphans'; root.appendChild(box); }
+      note = makeNote(k, noteText, '「' + quote + '」');
+      box.appendChild(note);
+    }
+    return { spans: spans, note: note, found: spans.length > 0 };
+  }
+
+  /* ========================================================
+     打字机：渲染好的 DOM 先清空，按字数逐步填回。
+     块级元素在它的第一个字出现前隐藏。
+     ======================================================== */
+  function Typer(root) {
+    this.root = root;
+    this.nodes = [];
+    this.blocks = [];
+    var self = this, count = 0;
+    (function walk(el) {
+      for (var ch = el.firstChild; ch; ch = ch.nextSibling) {
+        if (ch.nodeType === 3) {
+          var v = ch.nodeValue;
+          if (v.length) { self.nodes.push({ node: ch, full: v, start: count }); count += v.length; }
+        } else if (ch.nodeType === 1) {
+          if (ch.classList.contains('note') || ch.classList.contains('note-orphans') || ch.classList.contains('caret')) continue;
+          if (BLOCK[ch.tagName]) self.blocks.push({ el: ch, at: count });
+          walk(ch);
+        }
+      }
+    })(root);
+    this.total = count;
+    this.cur = -1;
+    this.ni = 0;
+    this.bi = 0;
+    this.lastNode = null;
+    this.set(0);
+  }
+  Typer.prototype.set = function (n, fade) {
+    n = clamp(Math.floor(n), 0, this.total);
+    if (n === this.cur) return;
+    var i, r;
+    if (this.cur < 0 || n < this.cur) {
+      for (i = 0; i < this.nodes.length; i++) this.nodes[i].node.nodeValue = '';
+      for (i = 0; i < this.blocks.length; i++) {
+        this.blocks[i].el.classList.add('pending');
+        this.blocks[i].el.classList.remove('fade-in');
+      }
+      this.ni = 0; this.bi = 0; this.cur = 0; this.lastNode = null;
+    }
+    var jump = n - this.cur > 60;
+    var j = this.ni;
+    while (j < this.nodes.length && this.nodes[j].start < n) {
+      r = this.nodes[j];
+      var show = Math.min(r.full.length, n - r.start);
+      if (show < r.full.length) {
+        var cc = r.full.charCodeAt(show - 1);
+        if (cc >= 0xD800 && cc <= 0xDBFF) show++;   // 不把一个表情拆成两半
+      }
+      if (r.node.nodeValue.length !== show) r.node.nodeValue = r.full.slice(0, show);
+      this.lastNode = r.node;
+      if (show >= r.full.length) j++; else break;
+    }
+    this.ni = j;
+    while (this.bi < this.blocks.length && (this.blocks[this.bi].at < n || n >= this.total)) {
+      var b = this.blocks[this.bi].el;
+      b.classList.remove('pending');
+      if (fade && jump) b.classList.add('fade-in');
+      this.bi++;
+    }
+    this.cur = n;
+  };
+
+  var caret = document.createElement('span');
+  caret.className = 'caret';
+  function placeCaret(typer) {
+    if (!typer) { if (caret.parentNode) caret.parentNode.removeChild(caret); return; }
+    var ref = typer.lastNode;
+    if (ref && ref.parentNode) {
+      if (caret.previousSibling !== ref || caret.parentNode !== ref.parentNode) ref.parentNode.insertBefore(caret, ref.nextSibling);
+    } else if (caret.parentNode !== typer.root || typer.root.firstChild !== caret) {
+      typer.root.insertBefore(caret, typer.root.firstChild);
+    }
+  }
+
+  /* ========================================================
+     时间线（单位：秒，速度 1 时）。默认控制在 40 到 70 秒。
+     ======================================================== */
+  var RATE = { user: 14, base: 42, skill: 24 };   // 每秒字数
+  var GAP = { intro: .6, afterUser: .8, baseRest: .7, afterBase: 1.0, focus: .9, afterSkill: .6, hl: 1.9, beforeChecks: .5, check: .75, foot: .9, tail: 1.6 };
+  var TARGET_MAX = 64, TARGET_MIN = 44;
+
+  function buildTimeline(ty, nH, nC, open) {
+    var stepC = open ? GAP.check : 0, holdC = (!open && nC > 0) ? 1.5 : 0;
+    var U = ty.user.total, Bfull = ty.base.total, B = Math.min(BASE_TYPED_MAX, Bfull), S = ty.skill.total;
+    var T0 = U / RATE.user + B / RATE.base + S / RATE.skill;
+    var fixed = GAP.intro + GAP.afterUser + (Bfull > B ? GAP.baseRest : 0) + GAP.afterBase + GAP.focus +
+                GAP.afterSkill + nH * GAP.hl + GAP.beforeChecks + nC * stepC + holdC + GAP.foot + GAP.tail;
+    var k = 1;
+    if (T0 > 0) {
+      if (fixed + T0 > TARGET_MAX) k = Math.max(12, TARGET_MAX - fixed) / T0;          // 原文太长：加速
+      else if (fixed + T0 < TARGET_MIN) k = Math.min(1.6, (TARGET_MIN - fixed) / T0);  // 太短：稍放慢，最多慢 1.6 倍
+    }
+    var tl = {}, c = GAP.intro, i;
+    var dU = U / RATE.user * k, dB = B / RATE.base * k, dS = S / RATE.skill * k;
+    tl.user = [c, dU]; c += dU + GAP.afterUser;
+    tl.base = [c, dB]; tl.baseTyped = B; c += dB;
+    if (Bfull > B) c += GAP.baseRest;
+    c += GAP.afterBase;
+    tl.dim = c; tl.focus = c; c += GAP.focus;
+    tl.skill = [c, dS]; c += dS + GAP.afterSkill;
+    tl.hl = [];
+    for (i = 0; i < nH; i++) { tl.hl.push(c); c += GAP.hl; }
+    c += GAP.beforeChecks;
+    tl.checks = [];
+    for (i = 0; i < nC; i++) { tl.checks.push(c); c += stepC; }
+    c += holdC;
+    tl.foot = c; c += GAP.foot + GAP.tail;
+    tl.end = c;
+    return tl;
+  }
+
+  /* ========================================================
+     状态
+     ======================================================== */
+  var stage = $('stage');
+  var el = {
+    saidBody: $('said-body'), saidScroll: $('said-scroll'),
+    baseBody: $('base-body'), baseScroll: $('base-scroll'), basePane: $('pane-base'),
+    skillBody: $('skill-body'), skillScroll: $('skill-scroll'),
+    checks: $('checks'), checkList: $('check-list'), colophon: $('colophon')
+  };
+  var state = {
+    t: 0, playing: false, tl: null, ty: null, hl: [], checkEls: [], checksOpen: params.get('checks') === 'open',
+    scale: 1, last: 0, manual: false, dirty: true,
+    scrollMode: { said: 'bottom', base: 'bottom', skill: 'bottom' }
+  };
+
+  /* ---------------- 静态信息 ---------------- */
+  function fillStatic() {
+    $('series').textContent = str(DATA.series) || '风谕的公开技能';
+    $('episode').textContent = DATA.episode != null && DATA.episode !== '' ? '第 ' + DATA.episode + ' 期' : '';
+    $('name-en').textContent = str(DATA.display_name_en);
+    $('name-zh').textContent = str(DATA.display_name_zh);
+    $('one-liner').textContent = str(DATA.one_liner_zh);
+    var published = DATA.published !== false;
+    $('install').textContent = published ? (str(DATA.install) || 'npx skills add {{REPO}}') : '尚未发布。发布后这里是安装命令';
+    $('install').classList.toggle('unpublished', !published);
+    $('install-prompt').hidden = !published;
+    $('sample-tag').hidden = !IS_SAMPLE;
+    document.title = (str(DATA.display_name_zh) || '演示') + ' · 演示回放' + (IS_SAMPLE ? '（示例）' : '');
+  }
+
+  function resultClass(r) {
+    if (r === '通过') return 'pass';
+    if (r === '未通过') return 'fail';
+    return 'skip';
+  }
+
+  /* ---------------- 载入一个用例 ---------------- */
+  function loadCase(i) {
+    var c = CASES[i] || {};
+    var base = c.baseline || {}, sk = c.with_skill || {};
+    var baseOut = str(base.output), skOut = str(sk.output);
+
+    $('case-no').textContent = CASES.length ? pad2(i + 1) + ' / ' + pad2(CASES.length) : '00 / 00';
+    $('case-title').textContent = CASES.length ? str(c.title) : '没有可回放的用例';
+
+    $('base-label').textContent = $('base-label-2').textContent = str(base.label) || '没装技能';
+    $('skill-label').textContent = str(sk.label) || '装了技能';
+    $('base-meta').textContent = $('base-meta-2').textContent = fmtInt(charCount(baseOut)) + ' 字';
+    $('skill-meta').textContent = fmtInt(charCount(skOut)) + ' 字';
+    $('base-sum').textContent = baseOut.replace(/\s+/g, ' ').trim() || '（无输出）';
+
+    if (caret.parentNode) caret.parentNode.removeChild(caret);
+    el.saidBody.textContent = str(c.input);
+    el.baseBody.innerHTML = renderMarkdown(baseOut);
+    el.skillBody.innerHTML = renderMarkdown(skOut);
+
+    var hls = (Array.isArray(c.highlights) ? c.highlights : []).filter(function (h) { return h && h.quote != null; });
+    state.hl = hls.map(function (h, k) { return applyHighlight(el.skillBody, str(h.quote), str(h.note), k); });
+
+    state.ty = { user: new Typer(el.saidBody), base: new Typer(el.baseBody), skill: new Typer(el.skillBody) };
+
+    var checks = Array.isArray(c.checks) ? c.checks.filter(function (x) { return x; }) : [];
+    el.checkList.innerHTML = '';
+    state.checkEls = checks.map(function (ck, k) {
+      var li = document.createElement('li');
+      li.className = 'check';
+      var no = document.createElement('span'); no.className = 'check-no'; no.textContent = pad2(k + 1);
+      var it = document.createElement('span'); it.className = 'check-item'; it.textContent = str(ck.item);
+      var st = document.createElement('span'); st.className = 'stamp ' + resultClass(str(ck.result)); st.textContent = str(ck.result) || '未检查';
+      li.appendChild(no); li.appendChild(it); li.appendChild(st);
+      el.checkList.appendChild(li);
+      return li;
+    });
+    var cnt = { pass: 0, fail: 0, skip: 0 };
+    checks.forEach(function (ck) { cnt[resultClass(str(ck.result))]++; });
+    $('checks-total').textContent = checks.length ? '共 ' + checks.length + ' 项，只查字面' : '';
+    var stampBox = $('checks-stamps');
+    stampBox.textContent = '';
+    [['pass', '通过'], ['fail', '未通过'], ['skip', '未检查']].forEach(function (p) {
+      if (!cnt[p[0]]) return;
+      var sp = document.createElement('span'); sp.className = 'stamp ' + p[0];
+      sp.appendChild(document.createTextNode(p[1]));
+      var b = document.createElement('b'); b.textContent = String(cnt[p[0]]); sp.appendChild(b);
+      stampBox.appendChild(sp);
+    });
+
+    var run = c.run || {};
+    var prov = $('provenance');
+    prov.textContent = '';
+    var bits = [IS_SAMPLE ? '示例数据，不是真实运行' : '真实运行回放'];
+    if (run.model) bits.push('模型 ' + str(run.model));
+    if (run.date) bits.push(str(run.date));
+    var lab = document.createElement('span');
+    lab.className = 'label';
+    lab.textContent = IS_SAMPLE ? 'Sample · ' : 'Real run · ';
+    prov.appendChild(lab);
+    prov.appendChild(document.createTextNode(bits.join(' · ')));
+
+    state.tl = buildTimeline(state.ty, state.hl.length, state.checkEls.length, state.checksOpen);
+    state.t = 0;
+    state.manual = false;
+    stage.classList.remove('instant');
+    [el.saidScroll, el.baseScroll, el.skillScroll].forEach(function (s) { s.scrollTop = 0; s.classList.remove('scrolled'); s.classList.remove('more'); });
+    apply(0);
+    updateStatus();
+  }
+
+  /* ========================================================
+     按时间点把画面摆到位。任何时间点都可以直接摆，
+     所以暂停、重来、跳到结尾都走这一个函数。
+     ======================================================== */
+  function apply(t) {
+    var tl = state.tl, ty = state.ty;
+    function prog(seg) { return seg[1] <= 0 ? (t >= seg[0] ? 1 : 0) : clamp((t - seg[0]) / seg[1], 0, 1); }
+
+    ty.user.set(prog(tl.user) * ty.user.total);
+
+    var baseEnd = tl.base[0] + tl.base[1];
+    var bn = t < tl.base[0] ? 0 : (t < baseEnd ? prog(tl.base) * tl.baseTyped : ty.base.total);
+    ty.base.set(bn, true);
+
+    var skillEnd = tl.skill[0] + tl.skill[1];
+    ty.skill.set(prog(tl.skill) * ty.skill.total);
+
+    stage.setAttribute('data-focus', t >= tl.focus ? 'skill' : 'base');
+    el.basePane.classList.toggle('dim', t >= tl.dim);
+
+    var lastOn = -1;
+    state.hl.forEach(function (h, i) {
+      var on = t >= tl.hl[i];
+      if (on) lastOn = i;
+      h.spans.forEach(function (s) { s.classList.toggle('on', on); });
+      h.note.classList.toggle('on', on);
+    });
+
+    state.checkEls.forEach(function (li, i) { li.classList.toggle('on', t >= tl.checks[i]); });
+    el.checks.classList.toggle('shown', state.checkEls.length > 0 && t >= tl.checks[0]);
+    el.colophon.classList.toggle('on', t >= tl.foot);
+
+    // 光标跟着正在打字的那一栏
+    var userEnd = tl.user[0] + tl.user[1];
+    var active = null;
+    if (t < userEnd) active = ty.user;
+    else if (t < baseEnd) active = ty.base;
+    else if (t >= tl.focus && t < skillEnd) active = ty.skill;
+    placeCaret(active);
+
+    // 滚动目标
+    var skillMode = 'bottom';
+    if (lastOn >= 0) {
+      var h = state.hl[lastOn];
+      skillMode = h.found ? h.spans[0] : h.note;
+    }
+    // 用户的话打完后滚回开头：结尾画面要露出提问本身，不是长附件的尾巴
+    state.scrollMode = { said: t >= userEnd + 0.5 ? 'top' : 'bottom', base: 'bottom', skill: skillMode };
+    state.dirty = false;
+  }
+
+  /* ---------------- 自动滚动（每帧缓动） ---------------- */
+  function relTop(node, container) {
+    return (node.getBoundingClientRect().top - container.getBoundingClientRect().top) / state.scale + container.scrollTop;
+  }
+  function scrollOne(box, mode, instant) {
+    var max = box.scrollHeight - box.clientHeight;
+    if (max <= 0) { if (box.scrollTop) box.scrollTop = 0; box.classList.remove('scrolled'); box.classList.remove('more'); return; }
+    if (!state.manual) {
+      var target = max;
+      if (mode && mode.nodeType === 1) target = relTop(mode, box) - box.clientHeight * 0.32;
+      if (mode === 'top') target = 0;
+      target = clamp(target, 0, max);
+      var d = target - box.scrollTop;
+      if (Math.abs(d) >= 0.5) {
+        if (instant) box.scrollTop = target;
+        else {
+          var step = d * 0.16;
+          if (Math.abs(step) < 1) step = d > 0 ? Math.min(1, d) : Math.max(-1, d);
+          box.scrollTop = box.scrollTop + step;
+        }
+      }
+    }
+    box.classList.toggle('scrolled', box.scrollTop > 2);
+    box.classList.toggle('more', box.scrollTop < max - 2);
+  }
+  function scrollStep() {
+    var instant = stage.classList.contains('instant');
+    scrollOne(el.saidScroll, state.scrollMode.said, instant);
+    scrollOne(el.baseScroll, state.scrollMode.base, instant);
+    scrollOne(el.skillScroll, state.scrollMode.skill, instant);
+  }
+
+  /* ---------------- 主循环 ---------------- */
+  function frame(now) {
+    var dt = state.last ? Math.min(0.5, (now - state.last) / 1000) : 0;   // 帧率低到每秒 2 帧也按真实时间走；切走再回来最多跳半秒
+    state.last = now;
+    if (state.playing) {
+      state.t = Math.min(state.tl.end, state.t + dt * SPEED);
+      apply(state.t);
+      if (state.t >= state.tl.end) { state.playing = false; updateStatus(); }
+    } else if (state.dirty) {
+      apply(state.t);
+    }
+    scrollStep();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- 缩放与版式 ---------------- */
+  function fit() {
+    var d = DIMS[ratio], W = d[0], H = d[1];
+    stage.style.width = W + 'px';
+    stage.style.height = H + 'px';
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var s = Math.min(vw / W, vh / H);
+    state.scale = s;
+    stage.style.transform = 'translate(' + ((vw - W * s) / 2) + 'px,' + ((vh - H * s) / 2) + 'px) scale(' + s + ')';
+  }
+  function setRatio(r) {
+    ratio = r;
+    stage.classList.remove('r-9x16', 'r-16x9');
+    stage.classList.add('r-' + r);
+    fit();
+    state.dirty = true;
+    updateStatus();
+  }
+
+  /* ---------------- 控制 ---------------- */
+  function updateStatus() {
+    if (!state.tl) return;
+    var s;
+    if (state.playing) s = '播放中';
+    else if (state.t >= state.tl.end) s = '已到结尾';
+    else if (state.t === 0) s = '就绪';
+    else s = '已暂停';
+    var n = CASES.length;
+    $('status').textContent = s + ' · 用例 ' + (n ? caseIdx + 1 : 0) + '/' + n + ' · 全程约 ' + Math.round(state.tl.end / SPEED) + ' 秒 · ' +
+      (ratio === '9x16' ? '竖屏' : '横屏') + (SPEED !== 1 ? ' · ' + SPEED + ' 倍速' : '');
+    document.body.classList.toggle('playing', state.playing);
+  }
+  function play() {
+    stage.classList.remove('instant');
+    state.manual = false;
+    state.playing = true;
+    state.last = 0;
+    updateStatus();
+  }
+  function togglePlay() {
+    if (state.playing) { state.playing = false; updateStatus(); return; }
+    if (state.t >= state.tl.end) { restart(true); return; }
+    play();
+  }
+  function restart(autoplay) {
+    state.playing = false;
+    stage.classList.remove('instant');
+    state.t = 0;
+    state.manual = false;
+    [el.saidScroll, el.baseScroll, el.skillScroll].forEach(function (s) { s.scrollTop = 0; });
+    apply(0);
+    if (autoplay) play(); else updateStatus();
+  }
+  function jumpEnd() {
+    state.playing = false;
+    stage.classList.add('instant');
+    state.manual = false;
+    state.t = state.tl.end;
+    apply(state.t);
+    scrollStep();
+    updateStatus();
+  }
+  function toggleChecks() {
+    if (!state.tl) return;
+    var atEnd = state.t >= state.tl.end - 0.001, t = state.t;
+    state.checksOpen = !state.checksOpen;
+    el.checks.classList.toggle('open', state.checksOpen);
+    state.tl = buildTimeline(state.ty, state.hl.length, state.checkEls.length, state.checksOpen);
+    state.t = atEnd ? state.tl.end : Math.min(t, state.tl.end);
+    apply(state.t);
+    scrollStep();
+    updateStatus();
+  }
+  function switchCase(d) {
+    if (!CASES.length) return;
+    state.playing = false;
+    caseIdx = (caseIdx + d + CASES.length) % CASES.length;
+    loadCase(caseIdx);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (e.code === 'Space' || k === ' ' || k === 'Spacebar') { e.preventDefault(); if (!e.repeat) togglePlay(); return; }
+    switch (k) {
+      case 'r': case 'R': restart(state.playing); break;
+      case 'ArrowRight': e.preventDefault(); switchCase(1); break;
+      case 'ArrowLeft': e.preventDefault(); switchCase(-1); break;
+      case '1': setRatio('9x16'); break;
+      case '2': setRatio('16x9'); break;
+      case 'f': case 'F': jumpEnd(); break;
+      case 'c': case 'C': toggleChecks(); break;
+      case 'h': case 'H': document.body.classList.toggle('no-hints'); break;
+      default: return;
+    }
+  });
+  // 暂停时可以用滚轮手动看原文；再播放时恢复自动滚动
+  stage.addEventListener('wheel', function () { if (!state.playing) state.manual = true; }, { passive: true });
+  window.addEventListener('resize', fit);
+
+  /* ---------------- 启动 ---------------- */
+  fillStatic();
+  el.checks.classList.toggle('open', state.checksOpen);
+  setRatio(ratio);
+  loadCase(caseIdx);
+  requestAnimationFrame(frame);
+  /* 网址带 ?end=1 时直接停在结尾态，截封面图用 */
+  if (params.get('end') === '1') { setTimeout(jumpEnd, 60); }
+  /* ?t=秒数 停在某个时间点（截中间画面用）；?play=1 打开就自动播放 */
+  var tJump = parseFloat(params.get('t'));
+  if (isFinite(tJump)) {
+    setTimeout(function () {
+      state.playing = false;
+      stage.classList.add('instant');
+      state.t = clamp(tJump, 0, state.tl.end);
+      apply(state.t); scrollStep(); updateStatus();
+    }, 60);
+  }
+  if (params.get('play') === '1') { setTimeout(function () { if (!state.playing) togglePlay(); }, 300); }
+})();
+</script>
+</body>
+</html>

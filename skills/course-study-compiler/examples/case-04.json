@@ -1,0 +1,66 @@
+{
+  "id": "case-04",
+  "title": "用户交了答案：逐题批改，指回讲义页码，答错的出变式题",
+  "input": "我答完了，这是我的答案。下面先是你上次根据附件讲义（第 3 周）给我出的五道主动回忆题，然后是我的答案。\n\n题目：\n1. 用一句话解释为什么今天的 1 美元比明年的 1 美元值钱。（LO1，一句话）\n2. $1,000 按年利率 6%、每年复利一次，存 3 年，终值是多少？（LO2，算数）\n3. 写出单笔现金流的现值公式，并说出 1 / (1 + r)^n 叫什么。（LO2，公式加一句话）\n4. APR 12%、每月复利一次，有效年利率 EAR 是多少？（LO3，算数）\n5. 说出一个按月复利时常犯的错误。（LO5，一句话）\n\n我的答案：\n1. 因为今天的钱可以拿去投资赚利息。\n2. $1,180\n3. PV = FV × (1 + r)^n，那个叫折现率。\n4. 12%\n5. 不知道\n\n讲义见附件。\n\n===== 附件：lecture-week3.md =====\n# DEMO1001 Week 3 lecture (text version)\n\n虚构课程，材料为本仓库原创，仅作测试。\nFictional course. Original material written for this repository, for testing only.\n\n--- Page 1 ---\n\nDEMO1001 Foundations of Finance (fictional course)\nWeek 3: Time Value of Money\n\nFictional course. Original material written for this repository, for testing only.\n\nLearning outcomes for this week. After Week 3 you should be able to:\nLO1 Explain why a dollar today is worth more than a dollar next year.\nLO2 Compute the future value (FV) and present value (PV) of a single cash flow.\nLO3 Convert a stated annual rate (APR) into an effective annual rate (EAR).\nLO4 Value an ordinary annuity and a perpetuity.\nLO5 Apply these tools to a simple loan repayment problem.\n\nPage 1 of 8\n\n--- Page 2 ---\n\nWhy money has time value\n\nA dollar you hold today can be invested and earn a return. Waiting means giving\nup that return. This forgone return is the opportunity cost of waiting.\n\nTwo further reasons point the same way. Prices tend to rise over time, so a\nfuture dollar may buy less. A promised future dollar may also not be paid in\nfull, so it carries risk.\n\nThe interest rate r is the price of time: it is the extra amount a lender asks\nfor each period in exchange for waiting.\n\nPage 2 of 8\n\n--- Page 3 ---\n\nFuture value of a single cash flow\n\nFV = PV x (1 + r)^n\nPV is the amount today, r is the interest rate per period, n is the number of periods.\n\nCompound interest means each period's interest is added to the balance, and the\nnext period's interest is earned on that larger balance: interest on interest.\nDo not simply add r x n to 1. That shortcut ignores interest on interest.\n\nExample: $1,000 invested at 6% per year, compounded annually, for 3 years.\nFV = 1,000 x (1.06)^3 = 1,000 x 1.191016 = $1,191.02\n\nPage 3 of 8\n\n--- Page 4 ---\n\nPresent value of a single cash flow\n\nPV = FV / (1 + r)^n\nThe factor 1 / (1 + r)^n is called the discount factor. Finding a present value\nis called discounting.\n\nExample: you will receive $2,000 in 2 years. The rate is 8% per year.\nPV = 2,000 / (1.08)^2 = 2,000 / 1.1664 = $1,714.68\n\nA higher rate or a longer wait gives a smaller present value.\n\nPages 5 and 6 cover annuities and perpetuities (LO4).\n\nPage 4 of 8\n\n--- Page 5 ---\n\n[This page is a scanned image. No text layer.]\n\n--- Page 6 ---\n\n[This page is a scanned image. No text layer.]\n\n--- Page 7 ---\n\nCompounding more than once a year\n\nBanks often quote an APR (annual percentage rate) that is compounded m times a year.\nThe rate per period is APR / m. The effective annual rate is:\nEAR = (1 + APR / m)^m - 1\n\nExample: APR 12%, compounded monthly (m = 12).\nEAR = (1.01)^12 - 1 = 0.1268, so 12.68% per year.\nMore frequent compounding gives a higher EAR for the same APR.\n\nLoan example (LO5): a $10,000 loan repaid in 3 equal annual payments at 7%.\nUsing the annuity formula from page 6, the payment is $3,810.52 per year.\n\nPage 7 of 8\n\n--- Page 8 ---\n\nSummary and common mistakes\n\n1. Match r and n to the same period. Monthly compounding needs a monthly rate\n   and n counted in months.\n2. Do not add simple interest when the question says compounded.\n3. A PV is always smaller than the matching FV when r is above zero.\n4. State the timing of each cash flow before you discount it.\n\nQuiz 3 (graded, individual) covers pages 1 to 8 of this lecture.\n\nPage 8 of 8\n",
+  "baseline": {
+    "label": "没装技能",
+    "output": "太棒了！你能主动完成测试并给出答案，这是巩固记忆非常有效的一步。\n\n我们来逐题对一下答案，看看哪些掌握得很稳，哪些需要再扫一眼讲义。\n\n---\n\n### 第一题：解释为什么今天的 1 美元比明年的 1 美元值钱\n* **你的答案**：因为今天的钱可以拿去投资赚利息。\n* **讲义标准**：讲义第 2 页提到，今天的钱可以投资赚取回报（机会成本），此外还有**通货膨胀（物价上涨）**和**违约风险（不确定性）**三个原因。\n* **评价**：**完全正确！** 最核心的投资回报（机会成本）你答出来了。如果考试要求更全面，可以顺带提一句通胀和风险。\n\n### 第二题：$1,000 按年利率 6%、每年复利一次，存 3 年，终值是多少？\n* **你的答案**：$1,180\n* **讲义标准**（第 3 页）：$FV = 1,000 \\times (1.06)^3 = 1,000 \\times 1.191016 = \\mathbf{\\$1,191.02}$\n* **评价**：**算错了哦。** 你是不是用了单利计算（$1000 \\times 6\\% \\times 3 = 180$）？注意讲义第 3 页特别强调的：“**Do not simply add r x n to 1. That shortcut ignores interest on interest.**”（不要简单地用 $1 + r \\times n$，那忽略了利滚利）。复利的正确公式是乘方 $(1 + r)^n$。\n\n### 第三题：单笔现金流的现值公式，并说出 $1 / (1 + r)^n$ 叫什么\n* **你的答案**：$PV = FV \\times (1 + r)^n$，那个叫折现率。\n* **讲义标准**（第 4 页）：\n  1. 公式写反了。现值公式应该是 **$PV = FV / (1 + r)^n$**（或者 $FV \\times (1 + r)^{-n}$）。你写的是终值公式 $FV = PV \\times (1 + r)^n$。\n  2. 那个因子（$1 / (1 + r)^n$）叫 **discount factor（折现因子）**，而不是整个 $r$ 叫折现率。$r$ 是利率/折现率，而整个分数部分有专门的名字叫折现因子。\n* **评价**：**需要订正。** 区分好现值（PV）和终值（FV）的公式方向。\n\n### 第四题：APR 12%、每月复利一次，有效年利率 EAR 是多少？\n* **你的答案**：12%\n* **讲义标准**（第 7 页）：\n  $EAR = (1 + \\text{APR}/m)^m - 1 = (1 + 0.12 / 12)^{12} - 1 = (1.01)^{12} - 1 \\approx \\mathbf{12.68\\%}$\n* **评价**：**需要订正。** 12% 只是名义利率（APR），因为按月复利，实际产生的利息（EAR）会因为“利滚利”而高于 12%。记得用公式 $EAR = (1 + \\text{APR}/m)^m - 1$。\n\n### 第五题：说出一个按月复利时常犯的错误\n* **你的答案**：不知道\n* **讲义标准**（第 8 页 Summary and common mistakes）：\n  1. **没有把 $r$ 和 $n$ 匹配到同一个周期**（例如：按月复利时，要把年利率除以 12 变成月利率，把年数乘以 12 变成月数）。\n  2. 犯简单利息的错误，等等。\n* **评价**：没关系，翻到讲义第 8 页就能看到。最常犯的错误就是**“利率 $r$ 和期数 $n$ 的时间单位不匹配”**。\n\n---\n\n### 💡 总结与下一步建议\n\n这次测试暴露了几个小盲点：\n1. **复利 vs 单利**：第 2 题不小心用了单利，复利一定要用乘方 $(1+r)^n$。\n2. **PV 与 FV 公式方向**：现值（PV）要把未来的钱“折回来”，所以是除以 $(1+r)^n$。\n3. **APR 与 EAR**：只要复利频率大于一年（比如按月），EAR 一定比 APR 高一点点。\n\n你看完这些纠正之后，要不要**针对错题（第 2、3、4、5 题）再重做一遍**？或者我们进入下一周的学习？听你的！"
+  },
+  "with_skill": {
+    "label": "装了技能",
+    "output": "逐题批改（Feedback）\n\n1. \n- 判断：正确\n- 原文怎么写：A dollar you hold today can be invested and earn a return. Waiting means giving up that return. [S01 p.2]\n- 正确做法：今天的钱可以拿去投资赚利息，等待意味着放弃回报。\n- 出处：[S01 p.2]\n\n2. \n- 判断：错误\n- 原文怎么写：FV = 1,000 x (1.06)^3 = 1,000 x 1.191016 = $1,191.02 [S01 p.3]\n- 正确做法：$1,191.02（原题没有保留整数）\n- 出处：[S01 p.3]\n\n3. \n- 判断：错误\n- 原文怎么写：PV = FV / (1 + r)^n [S01 p.4]\n- 原文怎么写：The factor 1 / (1 + r)^n is called the discount factor. [S01 p.4]\n- 正确做法：公式应为 PV = FV / (1 + r)^n（或乘折现因子），1 / (1 + r)^n 叫 discount factor（折现因子），不能叫折现率。\n- 出处：[S01 p.4]\n\n4. \n- 判断：错误\n- 原文怎么写：EAR = (1 + APR / m)^m - 1 [S01 p.7]\n- 正确做法：12.68%（应按公式 EAR = (1 + 0.12/12)^12 - 1 计算）。\n- 出处：[S01 p.7]\n\n5. \n- 判断：没答\n- 原文怎么写：Match r and n to the same period. [S01 p.8]\n- 原文怎么写：Do not add simple interest when the question says compounded. [S01 p.8]\n- 正确做法：常见错误包括 r 和 n 没有匹配到同一个期间、在复利时当成单利简单相加、或没有厘清现金流发生的时间点等。\n- 出处：[S01 p.8]\n\n变式题（Variants）\n1. 用一句话解释为什么未来的 1 美元价值低于今天的 1 美元。（LO1，一句话）\n   Explain in one sentence why a future dollar is worth less than a dollar today.\n2. $2,000 按年利率 5%、每年复利一次，存 3 年，终值是多少？（LO2，算数）\n   $2,000 is invested at 5% per year, compounded annually, for 3 years. What is the future value?\n3. 写出单笔现金流的现值公式，并说出公式中的 $n$ 代表什么。（LO2，公式加一句话）\n   Write down the present value formula for a single cash flow, and state what $n$ represents in the formula.\n4. APR 8%、每季度复利一次（$m = 4$），有效年利率 EAR 是多少？（LO3，算数）\n   APR is 8%, compounded quarterly ($m = 4$). What is the effective annual rate (EAR)?\n5. 讲义第 8 页指出关于复利计算的一个常见错误是什么？（LO5，一句话）\n   According to page 8, what is one of the common mistakes listed for compounding calculations?\n\n更新后的复习安排（Review plan）：24 小时内：重做上述变式题并对照讲义核对公式 / 3 天后：闭卷写出单笔现值与终值公式，对照 [S01 p.3-4] / 7 天后：重新做本周全部练习并对答案 / 考前：补读 p.5-6 的年金与永续年金内容（向助教或课程官方渠道询问）。\n\n互动状态：REVIEWED（已批改）\n\n总体状态（Status）：部分（PARTIAL）\n\n检查结果（Check）\n- 3. 句句有出处：通过。批改中的原文引用均来自讲义，未添加课外术语。\n- 5. 题和答案分开：通过。变式题未给出答案，批改和变式题均符合规则要求。"
+  },
+  "highlights": [],
+  "checks": [
+    {
+      "item": "必须出现：[S01 p.3]",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：[S01 p.4]",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：[S01 p.7]",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：1,191.02",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：12.68",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：REVIEWED",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：变式",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：discount factor",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：[S01 p.5]",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：[S01 p.6]",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：部分对",
+      "result": "通过"
+    }
+  ],
+  "run": {
+    "date": "2026-12-13",
+    "model": "Gemini 3.5 Flash-Lite（免费档）",
+    "host": "纯聊天。技能全文贴进提问，没有工具，不能读写文件",
+    "note": "检查项是机械比对，只查关键词有没有出现。国内模型未检查。"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "fengyu-skills",
+  "owner": {
+    "name": "风谕 Fengyu (Aaron Li)"
+  },
+  "description": "风谕的公开技能。每个技能管一件 AI 默认会糊弄过去的事，输出最后都有检查结果。Each skill handles one thing AI tends to gloss over, and ends every answer with a PASS / FAIL / NOT RUN check.",
+  "plugins": [
+    {
+      "name": "fengyu-skills-all",
+      "source": "./",
+      "description": "装上全部技能。其中两个是 CC BY-NC 4.0（公开免费，非商用），其余四个是 MIT，以各技能的 LICENSE 为准。Installs every skill in this repository. Two skills are CC BY-NC 4.0 (non-commercial use only) and the other four are MIT; see each skill's LICENSE."
+    },
+    {
+      "name": "separating-facts-from-stories",
+      "source": "./",
+      "description": "把一段焦虑的话拆成五栏，只给一件能核实的事 When a small event turns into a firm conclusion, this skill splits what you said into facts, feelings, your story, unverified guesses about the other person, and unknowns. Then it gives you one thing you can check today. It does not make up reasons for the other person, and it stays out of diagnoses and life decisions.",
+      "license": "CC-BY-NC-4.0",
+      "skills": [
+        "./skills/separating-facts-from-stories"
+      ]
+    },
+    {
+      "name": "session-archive",
+      "source": "./",
+      "description": "把对话存成一张卡片，新对话里接着聊 Say \"archive this\" and it turns the conversation into a one-page card: decisions with the quote that backs each one, rejected options, open items and the single next step. Paste the card into a new chat, say \"pick up from this\", and it recaps in three lines and waits for your OK before going on. The card is plain text, so you can paste it elsewhere.",
+      "license": "MIT",
+      "skills": [
+        "./skills/session-archive"
+      ]
+    },
+    {
+      "name": "artifact-delivery-gate",
+      "source": "./",
+      "description": "说做完之前先拿证据，文件发出去之前先验收 Before an assistant says something is fixed or passing, it has to show a check it actually ran in this session; otherwise it says what is still unverified. Before you send a DOCX, PPTX, XLSX, PDF or Markdown file, a standard-library script checks for leftover placeholders, tool names in document properties, comments, dead links, empty pages and fonts (PDF fonts and empty pages need poppler), and you get a PASS, FAIL or NOT RUN checklist. It only inspects. It never sends anything for you.",
+      "license": "MIT",
+      "skills": [
+        "./skills/artifact-delivery-gate"
+      ]
+    },
+    {
+      "name": "course-study-compiler",
+      "source": "./",
+      "description": "把讲义编成带出处的复习包，漏页一眼看见 Turns lecture notes, textbook chapters, lecture transcripts and course outlines into a study pack. It starts with a page-by-page coverage map that names every unreadable page, then writes cited study units (bilingual by default, or one language if you ask), a quiz you answer before you see feedback, and a 24-hour, 3-day and 7-day review plan. Classmate notes and old answers are excluded, and graded quizzes are never answered.",
+      "license": "MIT",
+      "skills": [
+        "./skills/course-study-compiler"
+      ]
+    },
+    {
+      "name": "breaking-identity-labels",
+      "source": "./",
+      "description": "把「我是 X 所以 Y」拆回具体的事，给一个小实验 When you use a label to decide what you can or cannot do, such as \"I'm an INFP, so I'm not cut out for sales\", this skill does not argue about the label. It traces where the label came from, which concrete events it sums up, the counterexamples, what it gives and costs you, and whether the \"so\" really follows. Then it offers one small, reversible experiment you can finish within a week. It never hands you a new label and does not touch clinical diagnoses.",
+      "license": "CC-BY-NC-4.0",
+      "skills": [
+        "./skills/breaking-identity-labels"
+      ]
+    },
+    {
+      "name": "invest-council",
+      "source": "./",
+      "description": "七个流派席位吵一架，写清分歧和待核实的事实 Paste a company fact sheet and say \"run an investment council\". In the full council, seven seats, each a school of analysis, look at it on their own and rebut each other by name; by default it runs a three-seat quick consultation without rebuttals. A moderator writes the consensus, a disagreement table that names the fact that would settle each dispute, a risk list and the data still missing. No buy or sell calls and no invented numbers. Not investment advice.",
+      "license": "MIT",
+      "skills": [
+        "./skills/invest-council"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "display_name_zh": "投资会诊",
+  "display_name_en": "Investment Council",
+  "one_liner_zh": "七个流派席位吵一架，写清分歧和待核实的事实",
+  "description_zh": "贴一份公司资料说「开个会诊」，价值派、成长派、宏观派、技术面、风控派、财务审计派和反方各自独立分析，再互相点名反驳，最后写出共识、分歧表、风险清单和还缺的数据。分歧表写明哪条事实出来就能分出对错。不给买卖指令，也不编数字。没说模式时默认是快速咨询，只上三席，不互相反驳；说「全体会诊」才七席都来。不构成投资建议。",
+  "description_en": "Paste a company fact sheet and say \"run an investment council\". In the full council, seven seats, each a school of analysis, look at it on their own and rebut each other by name; by default it runs a three-seat quick consultation without rebuttals. A moderator writes the consensus, a disagreement table that names the fact that would settle each dispute, a risk list and the data still missing. No buy or sell calls and no invented numbers. Not investment advice.",
+  "examples_zh": [
+    "北辰储能跌了三成，该不该接？开个会诊",
+    "让价值派和成长派单独吵一场",
+    "开个全体会诊，七个席位都来"
+  ],
+  "examples_en": [
+    "Run an investment council on this fact sheet",
+    "Have the value and growth seats debate this",
+    "Run the full council with all seven seats"
+  ],
+  "version": "1.0.0",
+  "author": "风谕 Fengyu (Aaron Li)",
+  "license": "MIT",
+  "episode": 6
+}

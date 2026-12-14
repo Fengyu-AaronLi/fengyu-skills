@@ -1,0 +1,21 @@
+{
+  "display_name_zh": "拆标签",
+  "display_name_en": "Breaking Identity Labels",
+  "one_liner_zh": "把「我是 X 所以 Y」拆回具体的事，给一个小实验",
+  "description_zh": "你用一个标签给自己下了结论，比如我是 INFP 所以不适合做销售。这个技能不争论标签对不对，而是问它从哪来、概括了哪几件具体的事、有没有反例、帮了你什么挡了你什么，再看「所以」这一步推不推得过去，最后给一个一周内能做完、可以撤回的小实验。它不给你换新标签，也不碰医生给的诊断。",
+  "description_en": "When you use a label to decide what you can or cannot do, such as \"I'm an INFP, so I'm not cut out for sales\", this skill does not argue about the label. It traces where the label came from, which concrete events it sums up, the counterexamples, what it gives and costs you, and whether the \"so\" really follows. Then it offers one small, reversible experiment you can finish within a week. It never hands you a new label and does not touch clinical diagnoses.",
+  "examples_zh": [
+    "我是 INFP，所以不适合做销售",
+    "我是回避型，所以谈不好恋爱",
+    "AI 说我是讨好型人格，帮我拆一下这个标签"
+  ],
+  "examples_en": [
+    "I'm an INFP, so I'm not cut out for sales",
+    "I'm avoidant, so relationships just aren't for me",
+    "An AI told me I'm a people-pleaser. Help me break down that label"
+  ],
+  "version": "1.0.0",
+  "author": "风谕 Fengyu (Aaron Li)",
+  "license": "CC-BY-NC-4.0",
+  "episode": 5
+}

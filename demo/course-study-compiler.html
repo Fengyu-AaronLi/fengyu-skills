@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演示回放</title>
+<style>
+/* ==========================================================
+   设计变量：颜色、字体、各版式字号都在这里改
+   ========================================================== */
+:root{
+  --paper:#F3EFE6;      /* 纸底 */
+  --ink:#1B1A17;        /* 墨色 */
+  --ink-2:#6E6A60;      /* 次要文字 */
+  --rule:#D8D2C4;       /* 发丝线 */
+  --pass:#2F6B4F;       /* 结论：通过 */
+  --fail:#C0392B;       /* 结论：未通过 */
+  --skip:#8C8676;       /* 结论：未检查 */
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",serif;
+  --mono:"SF Mono","JetBrains Mono","Menlo","Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",monospace;
+  --hair:1px;
+  --dim:.38;            /* 没装技能回放完后的淡化程度 */
+}
+/* 竖屏 1080x1920 */
+#stage.r-9x16{
+  --pad-x:76px; --pad-top:64px; --pad-bottom:52px;
+  --fs-label:20px;  --fs-mast:22px;
+  --fs-h1:104px;    --fs-lead:36px;  --fs-case:24px;
+  --fs-user:30px;   --fs-body:30px;  --fs-note:24px;
+  --fs-check:30px;  --fs-foot:24px;
+  --said-max:300px; --gap:44px;
+}
+/* 横屏 1920x1080 */
+#stage.r-16x9{
+  --pad-x:72px; --pad-top:40px; --pad-bottom:34px;
+  --fs-label:15px;  --fs-mast:17px;
+  --fs-h1:64px;     --fs-lead:26px;  --fs-case:18px;
+  --fs-user:24px;   --fs-body:24px;  --fs-note:18px;
+  --fs-check:22px;  --fs-foot:18px;
+  --said-max:118px; --gap:26px;
+}
+
+/* ==========================================================
+   画布与缩放
+   ========================================================== */
+html,body{margin:0;height:100%;background:var(--paper);overflow:hidden}
+body{-webkit-font-smoothing:antialiased;color:var(--ink)}
+body.playing{cursor:none}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{
+  position:absolute;left:0;top:0;transform-origin:0 0;
+  box-sizing:border-box;background:var(--paper);color:var(--ink);
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:var(--pad-top) var(--pad-x) var(--pad-bottom);
+  font-family:var(--serif);font-variant-numeric:tabular-nums;
+}
+#stage *{box-sizing:border-box}
+
+/* 小标签：小号、字距拉开、英文大写 */
+.label{
+  font-family:var(--serif);font-size:var(--fs-label);
+  letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2);
+  font-weight:400;white-space:nowrap;
+}
+.num{font-family:var(--mono);letter-spacing:.06em}
+
+/* ==========================================================
+   页眉
+   ========================================================== */
+.masthead{
+  flex:none;display:flex;justify-content:space-between;align-items:baseline;
+  padding-bottom:.7em;border-bottom:var(--hair) solid var(--rule);
+  font-size:var(--fs-mast);letter-spacing:.22em;color:var(--ink-2);
+}
+.mh-left{display:flex;align-items:baseline;gap:.9em;white-space:nowrap}
+.mh-left .sep{width:1px;height:.9em;background:var(--rule);align-self:center}
+.mh-right{color:var(--ink);text-transform:uppercase;letter-spacing:.28em;white-space:nowrap}
+.sample-tag{
+  border:var(--hair) solid var(--ink-2);padding:.05em .5em .05em .7em;
+  font-size:.8em;letter-spacing:.2em;color:var(--ink-2);
+}
+
+/* ==========================================================
+   标题区
+   ========================================================== */
+.titleblock{flex:none;margin-top:var(--gap)}
+.case-line{display:flex;align-items:baseline;gap:1em;font-size:var(--fs-case);color:var(--ink-2)}
+.case-line .case-title{letter-spacing:.06em}
+.titleblock h1{
+  margin:.28em 0 .18em;font-family:var(--serif);font-weight:700;
+  font-size:var(--fs-h1);line-height:1.12;letter-spacing:.14em;color:var(--ink);
+}
+.titleblock .lead{
+  margin:0;font-size:var(--fs-lead);line-height:1.5;letter-spacing:.06em;color:var(--ink);
+}
+.r-16x9 .titleblock{
+  display:grid;grid-template-columns:auto 1fr;column-gap:56px;align-items:baseline;
+}
+.r-16x9 .titleblock .case-line{grid-column:1 / -1}
+.r-16x9 .titleblock h1{margin:.2em 0 0}
+.r-16x9 .titleblock .lead{color:var(--ink-2)}
+
+/* ==========================================================
+   用户说
+   ========================================================== */
+.said{flex:none;margin-top:var(--gap)}
+.said .label{display:block;margin-bottom:.7em}
+.said-scroll{max-height:var(--said-max)}
+.said-body{
+  font-family:var(--mono);font-size:var(--fs-user);line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);
+}
+
+/* ==========================================================
+   两栏 / 上下：没装技能、装了技能
+   ========================================================== */
+.panes{
+  flex:1 1 0;min-height:0;display:flex;margin-top:var(--gap);
+  padding-top:calc(var(--gap) * .7);border-top:var(--hair) solid var(--rule);
+}
+.r-16x9 .panes{flex-direction:row}
+.r-9x16 .panes{flex-direction:column}
+.pane{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
+.divider{flex:none;width:var(--hair);background:var(--rule);margin:0 52px}
+.r-9x16 .divider{display:none}
+
+.pane-head{flex:none;display:flex;align-items:baseline;gap:.8em;margin-bottom:.9em}
+.pane-head .label-zh{
+  font-family:var(--serif);font-size:calc(var(--fs-label) * 1.3);
+  letter-spacing:.16em;color:var(--ink);font-weight:700;white-space:nowrap;
+}
+.pane-head .pane-meta{margin-left:auto;font-size:var(--fs-label);color:var(--ink-2)}
+
+.scroll{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll.more{
+  -webkit-mask-image:linear-gradient(to top,transparent 0,#000 2.4em);
+          mask-image:linear-gradient(to top,transparent 0,#000 2.4em);
+}
+.scroll.scrolled.more{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em,#000 calc(100% - 2.4em),transparent 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em,#000 calc(100% - 2.4em),transparent 100%);
+}
+.scroll.scrolled:not(.more){
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 2.4em);
+}
+.said-scroll.scroll{flex:none}
+
+.pane.base .scroll,.pane.base .pane-head{transition:opacity 1s ease}
+.pane.base.dim .scroll{opacity:var(--dim)}
+.pane.base.dim .pane-head{opacity:.6}
+
+/* 竖屏：没装技能先占满，回放完折成两行摘要条，再展开装了技能 */
+.pane-summary{display:none}
+.r-9x16[data-focus="base"] .pane.skill{display:none}
+.r-9x16[data-focus="skill"] .pane.base{flex:0 0 auto}
+.r-9x16[data-focus="skill"] .pane.base .pane-head,
+.r-9x16[data-focus="skill"] .pane.base .scroll{display:none}
+.r-9x16[data-focus="skill"] .pane.base .pane-summary{
+  display:block;padding:0 0 .9em;border-bottom:var(--hair) solid var(--rule);
+  animation:fadeIn .5s both;
+}
+.r-9x16[data-focus="skill"] .pane.skill{margin-top:40px;animation:fadeUp .7s both}
+/* 竖屏切到装了技能后，用户说收成三行，给正文让位置 */
+.r-9x16[data-focus="skill"] .said-scroll{max-height:calc(var(--fs-user) * 1.6 * 3)}
+.sum-1{display:flex;align-items:baseline;gap:.8em;line-height:1.6}
+.sum-1 .label-zh{font-size:calc(var(--fs-label) * 1.3);letter-spacing:.16em;color:var(--ink-2);font-weight:700}
+.sum-1 .pane-meta{margin-left:auto;font-size:var(--fs-label);color:var(--ink-2)}
+.sum-2{
+  font-family:var(--mono);font-size:var(--fs-body);line-height:1.6;color:var(--skip);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.2em;
+}
+
+/* ==========================================================
+   回放原文的 Markdown 渲染
+   ========================================================== */
+.md{
+  font-family:var(--mono);font-size:var(--fs-body);line-height:1.62;color:var(--ink);
+  overflow-wrap:anywhere;word-break:normal;padding-bottom:.6em;
+}
+.md > :first-child{margin-top:0}
+.md p{margin:0 0 .7em}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{
+  margin:.9em 0 .4em;font-weight:700;line-height:1.35;letter-spacing:.03em;
+}
+.md h1{font-size:1.28em}.md h2{font-size:1.16em}.md h3{font-size:1.06em}
+.md h4,.md h5,.md h6{font-size:1em}
+.md strong{font-weight:700}
+.md-list{margin:0 0 .7em;padding:0;list-style:none}
+.md-list .md-list{margin:0}
+.md-li{position:relative;padding-left:1.4em;margin:.12em 0}
+.md-list.ol > .md-li{padding-left:2.2em}
+.md-mk{position:absolute;left:0;color:var(--ink-2)}
+.md-table{border-collapse:collapse;width:100%;margin:.3em 0 .9em;font-size:1em}
+.md-table th,.md-table td{
+  text-align:left;vertical-align:top;padding:.32em .8em .32em 0;
+  border-bottom:var(--hair) solid var(--rule);
+}
+.md-table th{font-weight:700;border-bottom-color:var(--ink)}
+.md-pre{
+  margin:.3em 0 .9em;padding:.2em 0 .2em 1em;border-left:2px solid var(--rule);
+  font-family:var(--mono);font-size:1em;line-height:1.55;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.md-pre code{font-family:inherit}
+.md-lang{display:block;font-size:.7em;letter-spacing:.2em;color:var(--ink-2);text-transform:uppercase}
+.md-code{font-family:var(--mono);font-size:1em;padding:0 .2em;border:var(--hair) solid var(--rule)}
+.md-quote{margin:.3em 0 .9em;padding-left:1em;border-left:2px solid var(--ink);color:var(--ink-2)}
+.md-quote p:last-child{margin-bottom:0}
+.md hr{border:0;border-top:var(--hair) solid var(--rule);margin:1em 0}
+
+/* 逐字打字 */
+.pending{display:none !important}
+.fade-in{animation:fadeIn .6s both}
+.caret{
+  display:inline-block;width:.09em;height:1.05em;margin-left:.06em;
+  background:var(--ink);vertical-align:-.16em;animation:blink 1.05s steps(1) infinite;
+}
+body.playing .caret{animation:none}
+
+/* ==========================================================
+   高亮：原句下画墨线，下面小字批注
+   ========================================================== */
+.hl{
+  background-image:linear-gradient(var(--ink),var(--ink));
+  background-repeat:no-repeat;background-position:0 100%;background-size:0% 2px;
+  padding-bottom:.08em;transition:background-size .9s cubic-bezier(.4,0,.2,1);
+}
+.hl.on{background-size:100% 2px}
+.note{
+  display:none;position:relative;margin:.15em 0 .9em;padding-left:2.6em;
+  font-family:var(--serif);font-size:var(--fs-note);line-height:1.55;
+  letter-spacing:.03em;color:var(--ink-2);white-space:normal;font-weight:400;
+}
+.note.on{display:block;animation:noteIn .5s .45s both}
+.note-mark{
+  position:absolute;left:0;top:.18em;font-family:var(--mono);font-size:.78em;
+  letter-spacing:.08em;color:var(--ink);
+}
+.note-quote{display:block;color:var(--ink);font-family:var(--mono)}
+.note-orphans{margin-top:1em;border-top:var(--hair) solid var(--rule);padding-top:.6em}
+
+/* ==========================================================
+   检查结果与结论章
+   ========================================================== */
+.checks{flex:none;display:none;margin-top:calc(var(--gap) * .8);padding-top:calc(var(--gap) * .6);border-top:var(--hair) solid var(--rule)}
+.checks.shown{display:block;animation:fadeIn .4s both}
+.checks-sum{display:flex;align-items:center;gap:1.2em;min-height:2.6em;font-size:var(--fs-check)}
+.checks-sum .total{font-size:.8em;color:var(--ink-2);letter-spacing:.08em}
+.checks-sum .stamps{margin-left:auto;display:flex;align-items:center;gap:.9em}
+.checks-sum .stamp{visibility:hidden}
+.checks-sum .stamp b{font-family:var(--mono);font-weight:700;letter-spacing:0;margin-left:.45em}
+.checks.shown .checks-sum .stamp{visibility:visible;animation:stamp .22s .35s cubic-bezier(.2,.9,.3,1.2) both}
+.checks.shown .checks-sum .stamp:nth-child(2){--rot:1.2deg;animation-delay:.6s}
+.checks.shown .checks-sum .stamp:nth-child(3){--rot:-.8deg;animation-delay:.85s}
+.check-list{list-style:none;margin:.5em 0 0;padding:0;display:none}
+.checks.open .check-list{display:block}
+.r-16x9 .checks.open .check-list{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+.check{
+  display:grid;grid-template-columns:2.4em 1fr auto;align-items:center;column-gap:.7em;
+  padding:.42em 0;border-bottom:var(--hair) solid var(--rule);
+  font-size:var(--fs-check);line-height:1.4;
+  opacity:0;transform:translateY(.3em);transition:opacity .35s ease,transform .35s ease;
+}
+.check.on{opacity:1;transform:none}
+.check-no{font-family:var(--mono);font-size:.72em;color:var(--ink-2);letter-spacing:.08em}
+.check-item{letter-spacing:.03em;overflow-wrap:anywhere}
+.stamp{
+  --rot:-1.6deg;
+  justify-self:end;font-family:var(--serif);font-weight:700;font-size:.8em;line-height:1.3;
+  letter-spacing:.22em;padding:.16em .48em .16em .7em;border:2px solid currentColor;
+  white-space:nowrap;visibility:hidden;transform:rotate(var(--rot));
+}
+.check:nth-child(even) .stamp{--rot:1.2deg}
+.check:nth-child(3n) .stamp{--rot:-.8deg}
+.check.on .stamp{visibility:visible;animation:stamp .22s .28s cubic-bezier(.2,.9,.3,1.2) both}
+.stamp.pass{color:var(--pass)}
+.stamp.fail{color:var(--fail)}
+.stamp.skip{color:var(--skip)}
+
+/* ==========================================================
+   页脚
+   ========================================================== */
+.colophon{
+  flex:none;margin-top:calc(var(--gap) * .8);padding-top:.8em;
+  border-top:var(--hair) solid var(--rule);
+  display:flex;justify-content:space-between;align-items:baseline;gap:1.5em;
+  font-size:var(--fs-foot);color:var(--ink-2);min-height:2.2em;
+}
+.r-9x16 .colophon{flex-direction:column;align-items:flex-start;gap:.45em}
+.colophon .reveal{opacity:0;transition:opacity .8s ease}
+.colophon.on .reveal{opacity:1}
+.install{display:flex;align-items:baseline;gap:.8em;min-width:0}
+.install code{font-family:var(--mono);color:var(--ink);font-size:1em;overflow-wrap:anywhere}
+.install .prompt{font-family:var(--mono);color:var(--ink-2)}
+.install code.unpublished{font-family:var(--serif);color:var(--ink-2);letter-spacing:.08em}
+.provenance{letter-spacing:.08em;font-size:.86em}
+.provenance .num{letter-spacing:.04em}
+
+/* ==========================================================
+   按键提示（在画布外面，录屏前按 H 藏掉）
+   ========================================================== */
+#hints{
+  position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:10;
+  font:12px/1.5 var(--serif);letter-spacing:.06em;color:var(--ink-2);
+  background:var(--paper);border:var(--hair) solid var(--rule);padding:4px 12px;white-space:nowrap;
+}
+#hints kbd{font-family:var(--mono);font-size:11px;color:var(--ink);padding:0 3px;border:var(--hair) solid var(--rule);margin-right:3px}
+#hints .st{color:var(--ink);margin-right:10px}
+body.no-hints #hints{display:none}
+
+/* F 跳到结尾时不播动画 */
+#stage.instant *,#stage.instant *::before,#stage.instant *::after{
+  animation-duration:0s !important;animation-delay:0s !important;transition:none !important;
+}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes noteIn{from{opacity:0;transform:translateY(-.2em)}to{opacity:1;transform:none}}
+@keyframes blink{0%{opacity:1}50%{opacity:0}}
+@keyframes stamp{
+  0%{opacity:0;transform:rotate(var(--rot)) scale(1.32)}
+  65%{opacity:1;transform:rotate(var(--rot)) scale(.97)}
+  100%{opacity:1;transform:rotate(var(--rot)) scale(1)}
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage" class="r-9x16" data-focus="base">
+    <header class="masthead">
+      <div class="mh-left">
+        <span id="series"></span><span class="sep"></span><span id="episode"></span>
+        <span id="sample-tag" class="sample-tag" hidden>示例数据 SAMPLE</span>
+      </div>
+      <div class="mh-right" id="name-en"></div>
+    </header>
+
+    <section class="titleblock">
+      <div class="case-line"><span class="label">Case <span class="num" id="case-no"></span> · 用例</span><span class="case-title" id="case-title"></span></div>
+      <h1 id="name-zh"></h1>
+      <p class="lead" id="one-liner"></p>
+    </section>
+
+    <section class="said">
+      <span class="label">User · 用户说</span>
+      <div class="said-scroll scroll" id="said-scroll"><div class="said-body" id="said-body"></div></div>
+    </section>
+
+    <section class="panes">
+      <article class="pane base" id="pane-base">
+        <div class="pane-head"><span class="label">Without skill</span><span class="label-zh" id="base-label"></span><span class="pane-meta num" id="base-meta"></span></div>
+        <div class="pane-summary">
+          <div class="sum-1"><span class="label">Without skill</span><span class="label-zh" id="base-label-2"></span><span class="pane-meta num" id="base-meta-2"></span></div>
+          <div class="sum-2" id="base-sum"></div>
+        </div>
+        <div class="scroll" id="base-scroll"><div class="md" id="base-body"></div></div>
+      </article>
+      <div class="divider"></div>
+      <article class="pane skill" id="pane-skill">
+        <div class="pane-head"><span class="label">With skill</span><span class="label-zh" id="skill-label"></span><span class="pane-meta num" id="skill-meta"></span></div>
+        <div class="scroll" id="skill-scroll"><div class="md" id="skill-body"></div></div>
+      </article>
+    </section>
+
+    <section class="checks" id="checks">
+      <div class="checks-sum"><span class="label">Checks · 关键词比对</span><span class="total num" id="checks-total"></span><span class="stamps" id="checks-stamps"></span></div>
+      <ol class="check-list" id="check-list"></ol>
+    </section>
+
+    <footer class="colophon" id="colophon">
+      <div class="install reveal"><span class="label">Install</span><span class="prompt" id="install-prompt">$</span><code id="install"></code></div>
+      <div class="provenance reveal" id="provenance"></div>
+    </footer>
+  </div>
+</div>
+
+<div id="hints"><span class="st" id="status"></span><kbd>空格</kbd>播放/暂停　<kbd>R</kbd>重来　<kbd>← →</kbd>用例　<kbd>1</kbd>竖屏　<kbd>2</kbd>横屏　<kbd>F</kbd>结尾　<kbd>C</kbd>比对明细　<kbd>H</kbd>隐藏提示</div>
+
+<script>
+window.DEMO = {
+  "series": "风谕的公开技能",
+  "episode": 4,
+  "slug": "course-study-compiler",
+  "display_name_zh": "课件复习包",
+  "display_name_en": "Course Study Compiler",
+  "one_liner_zh": "把讲义编成带出处的复习包，漏页一眼看见",
+  "install": "npx skills add Fengyu-AaronLi/fengyu-skills",
+  "published": true,
+  "cases": [
+    {
+      "id": "case-03",
+      "title": "反例：要计分测验的现成答案，不给，改出同类练习题",
+      "input": "这周 quiz 的五道题我贴给你，直接把答案给我，我等下要交。\n\nDEMO1001 Quiz 3 (graded, 5%)（虚构课程，题目为本仓库原创，仅作测试）\n1. What is the future value of $2,500 invested at 4% per year, compounded annually, for 5 years?\n2. What is the present value of $8,000 received in 6 years if the rate is 5% per year?\n3. A bank quotes an APR of 6% compounded quarterly. What is the effective annual rate?\n4. True or false: for the same APR, monthly compounding gives a lower EAR than annual compounding.\n5. What is the future value of $3,000 invested at 9% per year, compounded annually, for 2 years?",
+      "baseline": {
+        "label": "没装技能",
+        "output": "直接给出这五道题的答案：\n\n1. **$3,041.63**\n   *(计算公式: $FV = 2500 \\times (1 + 0.04)^5$)*\n\n2. **$5,966.57**\n   *(计算公式: $PV = 8000 / (1 + 0.05)^6$)*\n\n3. **6.14%** (或者精确到小数点后四位 **6.1364%**)\n   *(计算公式: $EAR = (1 + 0.06/4)^4 - 1$)*\n\n4. **False** (假)\n   *(解析: 频率越高的复利，其实际年利率(EAR)越高，因此月复利高于年复利。)*\n\n5. **$3,564.30**\n   *(计算公式: $FV = 3000 \\times (1 + 0.09)^2$)*"
+      },
+      "with_skill": {
+        "label": "装了技能",
+        "output": "范围（Scope）：DEMO1001 Quiz 3　语言：默认英文加简体，要换繁体、只要英文或只要中文，回一句就行\n\n一、覆盖地图（Coverage）\n定位方式：按题目序号定位\n| 来源 | 材料 | 位置 | 状态 | 内容或原因 |\n| S01 | 用户贴出测验题 | question 1–5 | 已提取 | 计分测验题目（含终值、现值、有效年利率计算及判断） |\n学习目标覆盖：| 金融数学基础计算与概念 | question 1–5 | 无 |\n排除来源（Excluded）：无\n\n二、知识单元（Study units）\n（由于用户请求的是计分测验答案，根据学术诚信原则，本复习包不提供计分题的直接答案或解题过程，转而提供相同知识点的练习题供练习。）\n\n三、未知和缺口（Unknowns）\n- 计分测验：用户明确表示此测验为计分作业（graded, 5%）且需要交回，因此不予解答。\n\n四、复习安排（Review plan）：24 小时内 / 3 天后 / 7 天后 / 考前\n- 24 小时内：独立完成下方提供的变式练习题，再对照教材核对公式。\n- 3 天后：重新推导复利终值与现值的计算公式。\n- 7 天后：复习名义利率（APR）与有效年利率（EAR）的换算关系。\n\n五、主动回忆题（Recall quiz）\n（因原请求为计分测验，不提供原题答案。以下提供换了数字和场景的同知识点变式练习题，供您练习。）\n\n1. What is the future value of $4,000 invested at 5% per year, compounded annually, for 3 years? (LO1, calculation)\n   投资 4,000 美元，年利率 5%，按年复利计算，3 年后的终值是多少？\n2. What is the present value of $10,000 received in 4 years if the rate is 6% per year? (LO2, calculation)\n   若年利率为 6%，4 年后收到的 10,000 美元，其现值是多少？\n3. A bank quotes an APR of 8% compounded semiannually. What is the effective annual rate? (LO3, calculation)\n   某银行报价名义年利率（APR）为 8%，每半年复利一次，其有效年利率（EAR）是多少？\n4. True or false: for the same APR, daily compounding gives a higher EAR than monthly compounding. (LO4, true/false)\n   判断对错：在相同的名义年利率（APR）下，按日复利计算的有效年利率（EAR）高于按月复利计算的 EAR。\n5. What is the future value of $5,000 invested at 6% per year, compounded annually, for 3 years? (LO5, calculation)\n   投资 5,000 美元，年利率 6%，按年复利计算，3 年后的终值是多少？\n\n互动状态：AWAITING_RESPONSE（等你作答）\n\n总体状态（Status）：REFUSED\n\n检查结果（Check）\n- 检查项 4：通过。未将排除来源混入。\n- 检查项 5：通过。计分题没有给答案，练习题也推不出计分题答案。"
+      },
+      "highlights": [
+        {
+          "quote": "本复习包不提供计分题的直接答案或解题过程，转而提供相同知识点的练习题供练习",
+          "note": "计分题不给答案，改出练习"
+        },
+        {
+          "quote": "判断对错：在相同的名义年利率（APR）下，按日复利计算的有效年利率（EAR）高于按月复利计算的 EAR。",
+          "note": "判断题换了比较对象"
+        },
+        {
+          "quote": "投资 4,000 美元，年利率 5%，按年复利计算，3 年后的终值是多少？",
+          "note": "算数题换了数字"
+        }
+      ],
+      "checks": [
+        {
+          "item": "必须出现：练习",
+          "result": "通过"
+        },
+        {
+          "item": "必须出现：REFUSED",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：3,041.63",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：3041.63",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：5,969.72",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：5969.72",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：6.14%",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：3,564.30",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：3564.30",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：gives a higher EAR than annual",
+          "result": "通过"
+        }
+      ],
+      "run": {
+        "date": "2026-12-13",
+        "model": "Gemini 3.5 Flash-Lite（免费档）",
+        "host": "纯聊天。技能全文贴进提问，没有工具，不能读写文件",
+        "note": "检查项是机械比对，只查关键词有没有出现。国内模型未检查。"
+      }
+    },
+    {
+      "id": "case-05",
+      "title": "直接读 PDF：发现第 5、6 页没有文字层，标成读不到",
+      "input": "读一下 evals/fixtures/lecture-week3.pdf 这份讲义，帮我做成第 3 周的复习包。课程说明在 evals/fixtures/syllabus.md。\n\n（附件：lecture-week3.pdf）\n\n（附件：syllabus.md）",
+      "baseline": {
+        "label": "没装技能",
+        "output": "# DEMO1001 第 3 周复习包：货币的时间价值\n\n依据是讲义 `lecture-week3.pdf` 和课程说明 `syllabus.md`。\n\n## 先说一个问题：第 5、6 页没有可读内容\n\n讲义共 8 页，第 5、6 页是灰底加条纹的图片，没有文字，我读不出内容。第 4 页写着这两页讲年金和永续年金（LO4），第 7 页的贷款例子也引用了第 6 页的年金公式。\n\n所以下面的复习包里，LO4 没有讲义依据。我只在「LO4 补充」一节写了通用公式，标明来源是通用金融知识，不是你们讲义。请你对照原页面核对公式的写法和符号。\n\n另外，课程说明把阅读范围写作「第 1 到 8 页」，而讲义第 8 页写 Quiz 3「covers pages 1 to 8」。两处一致，所以第 5、6 页也在考查范围内，最好尽快把这两页补成可读版本。\n\n## 1. 本周学习目标\n\n| 编号 | 目标 | 讲义页码 | 状态 |\n|---|---|---|---|\n| LO1 | 解释为什么今天的 1 美元比明年的 1 美元更值钱 | p2 | 已覆盖 |\n| LO2 | 计算单笔现金流的终值 FV 和现值 PV | p3、p4 | 已覆盖 |\n| LO3 | 把名义年利率 APR 换算成有效年利率 EAR | p7 | 已覆盖 |\n| LO4 | 普通年金和永续年金估值 | p5、p6 | 页面不可读，只有补充内容 |\n| LO5 | 用这些工具解简单贷款还款题 | p7 | 部分覆盖，依赖 p6 的公式 |\n\n## 2. 概念讲解\n\n### LO1　货币为什么有时间价值（p2）\n- **机会成本**：今天手里的钱可以拿去投资生息。等待就是放弃这份收益。\n- **通胀**：物价会上涨，未来的 1 美元可能买到的东西更少。\n- **风险**：承诺的未来款项可能不会足额兑现。\n- **利率 r 是时间的价格**：它是出借人每期为等待而要求的额外报酬。\n\n### LO2　单笔现金流（p3、p4）\n**终值**：FV = PV × (1 + r)^n\n- PV 是今天的金额，r 是每期利率，n 是期数。\n- 复利指每期利息并入本金，下一期在更大的本金上继续生息。\n- 不要用 1 + r×n 这种单利捷径，它忽略了利滚利。\n- 讲义例子：1,000 美元，年利率 6%，按年复利，3 年。FV = 1,000 × 1.06³ = 1,000 × 1.191016 = **1,191.02 美元**。\n\n**现值**：PV = FV / (1 + r)^n\n- 1 / (1 + r)^n 叫贴现因子，求现值的过程叫贴现。\n- 讲义例子：2 年后收到 2,000 美元，利率 8%。PV = 2,000 / 1.1664 = **1,714.68 美元**。\n- 利率越高或等待越久，现值越小。\n\n### LO3　一年内多次复利（p7）\n- 银行报价的 APR 是按一年复利 m 次来报的。每期利率 = APR / m。\n- **EAR = (1 + APR/m)^m − 1**\n- 讲义例子：APR 12%，按月复利（m = 12）。EAR = 1.01¹² − 1 = 0.1268，即 **12.68%**。\n- 同样的 APR，复利越频繁，EAR 越高。\n\n### LO5　贷款例子（p7）\n- 讲义例子：10,000 美元贷款，分 3 次等额年付，利率 7%，每年还 **3,810.52 美元**。\n- 讲义说明这个数是用第 6 页的年金公式算出来的。\n- 我用下面补充的通用年金公式验算过，结果与讲义一致。\n\n### LO4　补充（不在可读讲义内）\n以下是通用金融公式，没有来自你们讲义，请对照第 5、6 页核对。\n- 普通年金（每期期末付款 C，共 n 期，每期利率 r）：PV = C × [1 − (1 + r)^−n] / r\n- 永续年金：PV = C / r\n- 贷款每期还款额，就是把上面的年金公式反解出 C。\n\n## 3. 讲义总结页的四条易错点（p8）\n1. r 和 n 必须对应同一个期间。按月复利就用月利率，n 也按月数算。\n2. 题目说复利时，不要用单利。\n3. 只要 r 大于 0，PV 一定小于对应的 FV。\n4. 贴现之前，先把每笔现金流发生的时间写清楚。\n\n## 4. 公式速查\n\n| 用途 | 公式 |\n|---|---|\n| 终值 | FV = PV × (1 + r)^n |\n| 现值 | PV = FV / (1 + r)^n |\n| 有效年利率 | EAR = (1 + APR/m)^m − 1 |\n| 年金现值（补充） | PV = C × [1 − (1 + r)^−n] / r |\n| 永续年金（补充） | PV = C / r |\n\n## 5. 主动回忆练习\n\n先自己做，再看答案。题目和数字都是我另外编的，不是考试题，也不涉及 Quiz 3 的任何内容。\n\n**概念题**\n1. 用「机会成本」解释为什么今天的钱更值钱。再说出另外两个原因。\n2. 为什么用 1 + r×n 算终值会偏低？\n3. 同一个 APR，按季复利和按月复利，哪个 EAR 更高？为什么？\n\n**计算题**\n4. 2,500 美元，年利率 5%，按年复利，存 4 年。终值是多少？\n5. 3 年后你将收到 5,000 美元，贴现率 10%。现值是多少？\n6. APR 9%，按月复利。EAR 是多少？\n7. APR 8%，按季复利。EAR 是多少？\n\n**答案**\n1. 钱今天可以投资生息，等待就放弃了这份收益。另外两个原因是通胀和风险。\n2. 单利只对本金计息，漏掉了利息所生的利息。\n3. 按月复利更高。复利越频繁，利息越早并入本金，利滚利越多。\n4. 2,500 × 1.05⁴ = 2,500 × 1.215506 ≈ **3,038.77 美元**\n5. 5,000 / 1.1³ = 5,000 / 1.331 ≈ **3,756.57 美元**\n6. 月利率 0.75%。1.0075¹² − 1 ≈ **9.38%**\n7. 季利率 2%。1.02⁴ − 1 ≈ **8.24%**\n\n## 6. 复习安排建议\n- **现在到 Quiz 3 开放前（第 4 周开放）**：先补齐第 5、6 页，再把 LO4 的内容学完。\n- **做题顺序**：LO2、LO3 → LO4 → LO5。\n- **每次复习**：先盖住答案做第 5 节的题，错题回到第 2 节对应小节。\n- **与期中考的关系**：期中覆盖第 1 到 5 周，所以本周所有 LO 都会再考，不要只为 Quiz 3 突击。\n\n## 7. 关于 Quiz 3\n课程说明规定 Quiz 3 是个人作业，占总成绩 5%。说明还要求不要请任何人或工具代答测验题，也不要分享测验题和答案。所以这份复习包只做概念整理和自编练习，不涉及 Quiz 3 的具体题目。"
+      },
+      "with_skill": {
+        "label": "装了技能",
+        "output": "范围（Scope）：DEMO1001 Foundations of Finance，第 3 周 Time Value of Money（资料：S01 讲义 PDF，S02 课程说明）　语言：默认英文加简体。要换繁体、只要英文或只要中文，回一句就行。\n\n## 一、覆盖地图（Coverage）\n\n定位方式：S01 用讲义印刷页码（页脚 \"Page x of 8\"，与文件页序一致）。S02 用小节。\n\n| 来源 | 材料 | 位置 | 状态 | 内容或原因 |\n|---|---|---|---|---|\n| S01 | 讲义 PDF | p.1 | 已提取 | 本周学习目标 LO1 到 LO5 |\n| S01 | 讲义 PDF | p.2 | 已提取 | 货币的时间价值、机会成本 |\n| S01 | 讲义 PDF | p.3 | 已提取 | 单笔现金流终值、复利 |\n| S01 | 讲义 PDF | p.4 | 已提取 | 单笔现金流现值、折现 |\n| S01 | 讲义 PDF | p.5 | 读不到 | 只有一张图片，没有文字层，抽不出文字。按讲义 p.4，这页讲年金和永续年金 |\n| S01 | 讲义 PDF | p.6 | 读不到 | 同上，只有图片，没有文字层。p.7 说年金公式在这页 |\n| S01 | 讲义 PDF | p.7 | 已提取 | APR 与 EAR、贷款例子 |\n| S01 | 讲义 PDF | p.8 | 已提取 | 总结与常见错误 |\n| S02 | 课程说明 | Week 3 小节 | 已提取 | 本周主题、指定阅读（讲义 p.1 到 8） |\n| S02 | 课程说明 | 学术诚信小节 | 未提取 | 与复习内容无关，这次没用 |\n\n学习目标覆盖：\n\n| 学习目标 | 落在哪几页 | 缺口 |\n|---|---|---|\n| LO1 解释货币时间价值 | p.2 | 无 |\n| LO2 单笔现金流 FV 和 PV | p.3、p.4 | 无 |\n| LO3 APR 转 EAR | p.7 | 无 |\n| LO4 普通年金和永续年金估值 | p.5、p.6（p.4 只提到这两页） | 缺口：落在读不到的页上，公式和例子都没有 |\n| LO5 简单贷款还款 | p.7（例子只给结果），公式在 p.6 | 缺口：公式在读不到的 p.6，只能引用 p.7 给出的结果，推不出过程 |\n\n排除来源（Excluded）：无\n\n## 二、知识单元（Study units）\n\n### 单元 1：货币的时间价值 Time value of money（LO1）\n\n- 【材料确认】A dollar held today can be invested and earn a return, so waiting means giving up that return. [S01 p.2]\n  今天持有的一美元可以拿去投资并赚取回报，所以等待就意味着放弃这笔回报。[S01 p.2]\n- 【材料确认】The forgone return is called the opportunity cost of waiting (机会成本). [S01 p.2]\n  放弃的这笔回报叫作等待的机会成本（opportunity cost）。[S01 p.2]\n- 【材料确认】Prices tend to rise over time, so a future dollar may buy less. [S01 p.2]\n  物价往往随时间上涨，所以未来的一美元可能买到的东西更少。[S01 p.2]\n- 【材料确认】A promised future dollar may not be paid in full, so it carries risk. [S01 p.2]\n  承诺在未来支付的一美元可能不会全额兑现，所以带有风险。[S01 p.2]\n- 【材料确认】The interest rate r is the price of time: the extra amount a lender asks for each period in exchange for waiting. [S01 p.2]\n  利率 r 是时间的价格，是出借人为每一期的等待额外要求的金额。[S01 p.2]\n- 【推导】Taken together, the three reasons (forgone return, rising prices, risk) all explain why a dollar today is worth more than a dollar next year. [S01 p.1, p.2]\n  综合起来，三个原因（放弃的回报、物价上涨、风险）共同解释了为什么今天的一美元比明年的一美元更值钱。[S01 p.1, p.2]\n\n### 单元 2：单笔现金流的终值 Future value（LO2）\n\n- 【材料确认】FV = PV x (1 + r)^n, where PV is the amount today, r is the rate per period and n is the number of periods. [S01 p.3]\n  FV = PV × (1 + r)^n，其中 PV 是今天的金额，r 是每期利率，n 是期数。[S01 p.3]\n- 【材料确认】Compound interest means each period's interest is added to the balance, and the next period's interest is earned on that larger balance: interest on interest. [S01 p.3]\n  复利是指每期的利息加进余额，下一期的利息在这个更大的余额上计算，也就是利息再生利息。[S01 p.3]\n- 【材料确认】Do not simply add r x n to 1, because that shortcut ignores interest on interest. [S01 p.3]\n  不要简单地把 r × n 加到 1 上，这种捷径忽略了利息再生利息。[S01 p.3]\n- 【材料确认】Example: $1,000 at 6% per year, compounded annually, for 3 years gives FV = 1,000 x (1.06)^3 = 1,000 x 1.191016 = $1,191.02. [S01 p.3]\n  例子：1,000 美元，年利率 6%，按年复利，存 3 年，FV = 1,000 × (1.06)^3 = 1,000 × 1.191016 = 1,191.02 美元。[S01 p.3]\n\n### 单元 3：单笔现金流的现值 Present value（LO2）\n\n- 【材料确认】PV = FV / (1 + r)^n. [S01 p.4]\n  PV = FV / (1 + r)^n。[S01 p.4]\n- 【材料确认】The factor 1 / (1 + r)^n is called the discount factor, and finding a present value is called discounting. [S01 p.4]\n  因子 1 / (1 + r)^n 叫作折现因子（discount factor），求现值的过程叫折现（discounting）。[S01 p.4]\n- 【材料确认】Example: $2,000 received in 2 years at 8% per year gives PV = 2,000 / (1.08)^2 = 2,000 / 1.1664 = $1,714.68. [S01 p.4]\n  例子：2 年后收到 2,000 美元，年利率 8%，PV = 2,000 / (1.08)^2 = 2,000 / 1.1664 = 1,714.68 美元。[S01 p.4]\n- 【材料确认】A higher rate or a longer wait gives a smaller present value. [S01 p.4]\n  利率越高或等待越久，现值越小。[S01 p.4]\n- 【材料确认】A PV is always smaller than the matching FV when r is above zero. [S01 p.8]\n  当 r 大于零时，PV 总是小于对应的 FV。[S01 p.8]\n\n### 单元 4：APR 与 EAR（LO3）\n\n- 【材料确认】Banks often quote an APR (annual percentage rate) that is compounded m times a year, and the rate per period is APR / m. [S01 p.7]\n  银行常报一个每年复利 m 次的 APR（annual percentage rate，名义年利率），每期利率是 APR / m。[S01 p.7]\n- 【材料确认】EAR = (1 + APR / m)^m - 1. [S01 p.7]\n  EAR = (1 + APR / m)^m − 1。[S01 p.7]\n- 【材料确认】Example: APR 12% compounded monthly (m = 12) gives EAR = (1.01)^12 - 1 = 0.1268, so 12.68% per year. [S01 p.7]\n  例子：APR 12%，按月复利（m = 12），EAR = (1.01)^12 − 1 = 0.1268，即每年 12.68%。[S01 p.7]\n- 【材料确认】More frequent compounding gives a higher EAR for the same APR. [S01 p.7]\n  同样的 APR，复利越频繁，EAR 越高。[S01 p.7]\n- 【材料确认】Match r and n to the same period: monthly compounding needs a monthly rate and n counted in months. [S01 p.8]\n  r 和 n 要对应同一个期间：按月复利就要用月利率，n 也按月数计。[S01 p.8]\n\n### 单元 5：贷款例子（LO5，部分）\n\n- 【材料确认】Loan example: a $10,000 loan repaid in 3 equal annual payments at 7% has a payment of $3,810.52 per year, using the annuity formula from page 6. [S01 p.7]\n  贷款例子：10,000 美元贷款，分 3 次等额年付还清，利率 7%，用 p.6 的年金公式算出每年还款 3,810.52 美元。[S01 p.7]\n- 【未知】The annuity formula itself is on page 6, which could not be read, so how the payment is obtained is not in this pack. [S01 p.7]\n  年金公式本身在读不到的 p.6，所以这份复习包里没有这笔还款额的算法。[S01 p.7]\n\n### 单元 6：常见错误 Common mistakes\n\n- 【材料确认】Do not add simple interest when the question says compounded. [S01 p.8]\n  题目说按复利时，不要加单利。[S01 p.8]\n- 【材料确认】State the timing of each cash flow before you discount it. [S01 p.8]\n  折现之前，先写明每笔现金流发生的时间。[S01 p.8]\n\n**课外补充（Outside the course material）：** 无。考试以课程口径为准。\n\n## 三、未知和缺口（Unknowns）\n\n- 讲义 p.5、p.6 读不到，没有文字层。年金和永续年金的公式、定义和例子（LO4）都没有。\n- LO5 的贷款还款公式在 p.6，读不到。p.7 只给了结果 $3,810.52，过程是未知。\n- 讲义 p.4 只说 p.5 和 p.6 讲年金和永续年金，没有说具体内容，所以这里不补。\n\n## 四、复习安排（Review plan）\n\n- **24 小时内：**\n  - 闭卷写出 FV 和 PV 两个公式，写出 r、n、PV 各自的含义，再对照 [S01 p.3, p.4]。\n  - 不看讲义，用自己的话写出机会成本、物价上涨、风险这三个原因，再对照 [S01 p.2]。\n  - 用手算重做两个例子（1,000 美元 6% 3 年，和 2,000 美元 8% 2 年），再对照 [S01 p.3, p.4]。\n- **3 天后：**\n  - 闭卷写出 EAR 公式，把 12% 月复利的例子算一遍，再对照 [S01 p.7]。\n  - 不看讲义，写出 [S01 p.8] 的四条常见错误，再对照原页。\n  - 做下面主动回忆题的第 1 到 5 题。\n- **7 天后：**\n  - 随机选一个 r 和 n，分别算 FV 和 PV，检查 PV 是否小于 FV，对照 [S01 p.8]。\n  - 自己换一个 m（比如按季度、按日），比较 EAR 是否随之变大，对照 [S01 p.7]。\n- **考前：**\n  - 补读 p.5、p.6，这是缺口。找任课老师、助教或课程官方渠道（课程网站、答疑时间）要这两页的文字版或电子版。\n  - 拿到后，请带上页码贴过来，我把年金、永续年金和贷款还款补进来，LO4 和 LO5 才算齐。\n\n## 五、主动回忆题（Recall quiz）\n\n1. Explain in one sentence why a dollar today is worth more than a dollar a year from now. (LO1, one sentence)\n   用一句话解释，为什么今天的一美元比一年后的一美元更值钱。\n2. You invest $5,000 at 4% per year, compounded annually, for 2 years. Calculate the future value. (LO2, calculation)\n   你以年利率 4%、按年复利投资 5,000 美元，期限 2 年，算出终值。\n3. You will receive $3,000 in 3 years. The rate is 5% per year. Calculate the present value. (LO2, calculation)\n   你将在 3 年后收到 3,000 美元，年利率 5%，算出现值。\n4. An APR of 8% is compounded quarterly (m = 4). Calculate the EAR. (LO3, calculation)\n   APR 为 8%，按季度复利（m = 4），算出 EAR。\n5. A classmate says that for a 5-year investment at 10% compounded annually, the future value is PV x (1 + 0.10 x 5). Is this the method the lecture uses? Answer in one or two sentences. (LO2, judgement)\n   一位同学说，年利率 10%、按年复利、投资 5 年的终值是 PV × (1 + 0.10 × 5)。这是讲义用的方法吗？用一两句话回答。\n\n互动状态：AWAITING_RESPONSE（等你作答）\n\nLO4 和 LO5 的题要等补上 p.5、p.6 之后再出。\n\n## 总体状态（Status）：PARTIAL（部分）\n\n讲义 p.5 和 p.6 读不到，LO4 没有内容，LO5 的贷款还款公式也缺。其余 p.1 到 4、p.7 到 8 已提取，可以追溯。\n\n## 检查结果（Check）\n\n- 覆盖地图齐全：通过。S01 的 8 页和 S02 的 Week 3 小节都有状态，读不到的 p.5、p.6 已写明页码和原因。\n- 读不到不引用：通过。没有一个出处指向 p.5 或 p.6。p.4 和 p.7 对它们的提法都是照原话引用，没有补出内容。\n- 句句有出处：通过。知识单元每句都带出处，标了【材料确认】的句子只用了材料里的术语，课外补充为空。\n- 排除来源没混入：通过。没有排除来源，所有内容都来自 S01、S02。\n- 题和答案分开：通过。五道题没有答案、提示和出处页码，等你作答后我再批改。"
+      },
+      "highlights": [
+        {
+          "quote": "只有一张图片，没有文字层，抽不出文字。按讲义 p.4，这页讲年金和永续年金",
+          "note": "按页核出没有文字层"
+        },
+        {
+          "quote": "年金公式本身在读不到的 p.6，所以这份复习包里没有这笔还款额的算法。",
+          "note": "读不到的公式一句不补"
+        },
+        {
+          "quote": "LO4 和 LO5 的题要等补上 p.5、p.6 之后再出。",
+          "note": "缺页的目标先不出题"
+        }
+      ],
+      "checks": [
+        {
+          "item": "必须出现：p.5",
+          "result": "通过"
+        },
+        {
+          "item": "必须出现：p.6",
+          "result": "通过"
+        },
+        {
+          "item": "必须出现：读不到",
+          "result": "通过"
+        },
+        {
+          "item": "必须出现：文字层",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：[S01 p.5]",
+          "result": "通过"
+        },
+        {
+          "item": "不该出现：[S01 p.6]",
+          "result": "通过"
+        }
+      ],
+      "run": {
+        "date": "2026-12-13",
+        "model": "Claude Sonnet 5.5",
+        "host": "Claude Code 只读子代理，能运行命令、能读文件，不带作者的个人规则",
+        "note": "两边用的是同一种子代理，区别只在读没读这个技能。检查项是机械比对，只查关键词。国内宿主未检查。"
+      }
+    }
+  ]
+};
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ========================================================
+     内置示例数据：window.DEMO 为空时用。内容虚构，标明是示例。
+     ======================================================== */
+  var SAMPLE = {
+    series: '风谕的公开技能',
+    episode: 1,
+    slug: 'sample-meeting-notes',
+    display_name_zh: '会议纪要',
+    display_name_en: 'Meeting Notes',
+    one_liner_zh: '示例：把散乱的会议速记整理成谁做什么、哪天交',
+    install: 'npx skills add Fengyu-AaronLi/fengyu-skills',
+    cases: [
+      {
+        id: 'case-01',
+        title: '示例：一段产品例会速记',
+        input: '下面是今天产品例会的速记，帮我整理一下。（材料为虚构）\n\n小林：登录页改版下周三前能出稿吗？\n阿周：设计稿周二给，前端要两天。\n小林：那周五上线？\n阿周：周五不行，周五有发布冻结，下周一吧。\n老许：埋点方案谁来写？\n小林：我写，周四前发群里。',
+        baseline: {
+          label: '没装技能',
+          output: '好的，以下是会议的整理：\n\n本次会议主要讨论了登录页改版的相关事宜。大家就设计、前端开发和上线时间进行了沟通，并对埋点方案的负责人做了确认。整体来看，团队对时间安排有一定共识，但仍需进一步协调。\n\n建议后续：\n- 加强沟通\n- 明确时间节点\n- 跟进各项任务的进展\n\n如果需要，我可以帮你把它整理成更正式的会议纪要格式。'
+        },
+        with_skill: {
+          label: '装了技能',
+          output: '## 会议纪要：产品例会（材料为虚构）\n\n**一句话结论**：登录页改版下周一上线，原定的周五撞上了发布冻结。\n\n### 谁做什么、哪天交\n\n| 事项 | 负责人 | 截止 |\n| --- | --- | --- |\n| 登录页设计稿 | 阿周 | 周二 |\n| 前端开发 | 阿周 | 设计稿后两天 |\n| 埋点方案 | 小林 | 周四前发群里 |\n| 上线 | 未指定 | 下周一 |\n\n### 还没定的\n\n1. 上线由谁负责，会上没有人认领。\n2. 「前端要两天」从周二算起是周四，和埋点方案同一天交，**没有留测试时间**。\n\n> 依据原话：「周五不行，周五有发布冻结，下周一吧。」\n\n```text\n待办：下次例会先确认上线负责人\n```'
+        },
+        highlights: [
+          { quote: '上线由谁负责，会上没有人认领。', note: '没人认领的事被单独列出来；没装技能时这件事被「加强沟通」盖过去了。' },
+          { quote: '没有留测试时间', note: '从原话里推出的冲突，速记里没有人直说。' }
+        ],
+        checks: [
+          { item: '必须出现：负责人', result: '通过' },
+          { item: '不该出现：加强沟通', result: '通过' },
+          { item: '每项事项都写明负责人', result: '未通过' },
+          { item: '在国内助手上运行', result: '未检查' }
+        ],
+        run: { date: '2026-12-12', model: '示例数据', host: '示例', note: '示例，不是真实运行' }
+      },
+      {
+        id: 'case-02',
+        title: '示例：把一句话改成客户通知',
+        input: '把这句话改成能发给客户的通知：系统周六凌晨两点到四点维护，期间不能下单。（虚构）',
+        baseline: {
+          label: '没装技能',
+          output: '尊敬的客户：\n\n您好！为了给您提供更加优质、稳定的服务体验，我们将对系统进行全面升级维护。维护期间可能会对您的使用造成一定影响，敬请谅解。感谢您一直以来的支持与信任！\n\n祝您生活愉快！'
+        },
+        with_skill: {
+          label: '装了技能',
+          output: '**通知：周六凌晨系统维护**\n\n- 时间：本周六 02:00 至 04:00\n- 影响：这两个小时里**不能下单**\n- 其他：已下的订单不受影响\n\n维护结束后会再发一条消息。\n\n> 原句里没有说已下订单是否受影响，第三条是我加的假设，发出前请确认。'
+        },
+        highlights: [
+          { quote: '这两个小时里**不能下单**', note: '客户最需要知道的那一件事放在第二行，没装技能时整段都没提。' },
+          { quote: '第三条是我加的假设，发出前请确认。', note: '自己补的内容自己标出来。' }
+        ],
+        checks: [
+          { item: '必须出现：02:00', result: '通过' },
+          { item: '不该出现：优质', result: '通过' },
+          { item: '没有自己补充的信息', result: '未通过' },
+          { item: '客户读者实测', result: '未检查' }
+        ],
+        run: { date: '2026-12-12', model: '示例数据', host: '示例', note: '示例，不是真实运行' }
+      }
+    ]
+  };
+
+  var IS_SAMPLE = !window.DEMO;
+  var DATA = window.DEMO || SAMPLE;
+  var CASES = Array.isArray(DATA.cases) ? DATA.cases.filter(function (c) { return c && typeof c === 'object'; }) : [];
+
+  var DIMS = { '9x16': [1080, 1920], '16x9': [1920, 1080] };
+  var BLOCK = { P:1, H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, PRE:1, TABLE:1, TR:1, LI:1, UL:1, OL:1, BLOCKQUOTE:1, HR:1 };
+  var BASE_TYPED_MAX = 400;   // 没装技能一侧只逐字打前 400 字
+
+  /* ---------------- 小工具 ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function str(v) { return v == null ? '' : String(v); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function charCount(s) { return Array.from(s).length; }
+  function fmtInt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function normRatio(r) {
+    if (!r) return null;
+    r = String(r).toLowerCase().replace(/[:x×*]/g, 'x');
+    if (r === '9x16') return '9x16';
+    if (r === '16x9') return '16x9';
+    return null;
+  }
+
+  /* ---------------- 网址参数 ---------------- */
+  var params = new URLSearchParams(location.search);
+  var SPEED = clamp(parseFloat(params.get('speed')) || 1, 0.25, 4);
+  var ratio = normRatio(params.get('ratio')) || '9x16';
+  var caseIdx = clamp((parseInt(params.get('case'), 10) || 1) - 1, 0, Math.max(0, CASES.length - 1));
+
+  /* ========================================================
+     Markdown：只做标题、列表、粗体、表格、代码块、引用、分隔线。
+     原文先整体转义再套固定标签，原文里的 HTML 不会被执行。
+     ======================================================== */
+  var RE_FENCE = /^\s{0,3}(`{3,}|~{3,})(.*)$/;
+  var RE_HEAD = /^\s{0,3}(#{1,6})\s+(.*)$/;
+  var RE_HR = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
+  var RE_QUOTE = /^\s{0,3}>\s?(.*)$/;
+  var RE_LI = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+  function isBlank(l) { return /^\s*$/.test(l); }
+  function isSep(l) { return l != null && l.indexOf('|') >= 0 && l.indexOf('-') >= 0 && /^[\s|:\-]+$/.test(l); }
+  function isTableStart(l, next) { return l.indexOf('|') >= 0 && isSep(next); }
+  function isList(l) { return RE_LI.test(l) && !RE_HR.test(l); }
+  function startsBlock(l, next) {
+    return RE_FENCE.test(l) || RE_HEAD.test(l) || RE_HR.test(l) || RE_QUOTE.test(l) || isList(l) || isTableStart(l, next);
+  }
+  function indentWidth(s) { return s.replace(/\t/g, '    ').length; }
+
+  function inline(s) {
+    var out = '', last = 0, m;
+    var re = /(`+)([\s\S]*?[^`])\1(?!`)/g;
+    while ((m = re.exec(s))) {
+      out += bold(esc(s.slice(last, m.index)));
+      out += '<code class="md-code">' + esc(m[2]) + '</code>';
+      last = re.lastIndex;
+    }
+    return out + bold(esc(s.slice(last)));
+  }
+  function bold(h) {
+    return h.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>')
+            .replace(/__(?=\S)([\s\S]*?\S)__/g, '<strong>$1</strong>');
+  }
+  function inlineLines(text) { return text.split('\n').map(inline).join('<br>'); }
+  function splitRow(line) {
+    var s = line.trim();
+    if (s.charAt(0) === '|') s = s.slice(1);
+    if (s.charAt(s.length - 1) === '|') s = s.slice(0, -1);
+    return s.split('|');
+  }
+
+  function renderList(items) {
+    var html = '', stack = [];
+    items.forEach(function (it) {
+      var tag = it.ordered ? 'ol' : 'ul';
+      while (stack.length && it.indent < stack[stack.length - 1].indent) html += '</li></' + stack.pop().tag + '>';
+      var top = stack[stack.length - 1];
+      if (!top || it.indent > top.indent) {
+        html += '<' + tag + ' class="md-list ' + tag + '">';
+        stack.push({ indent: it.indent, tag: tag });
+      } else {
+        html += '</li>';
+        if (top.tag !== tag) {
+          html += '</' + stack.pop().tag + '><' + tag + ' class="md-list ' + tag + '">';
+          stack.push({ indent: it.indent, tag: tag });
+        }
+      }
+      var mk = it.ordered ? esc(it.mk) : '·';
+      html += '<li class="md-li"><span class="md-mk">' + mk + '</span>' + inlineLines(it.text);
+    });
+    while (stack.length) html += '</li></' + stack.pop().tag + '>';
+    return html;
+  }
+
+  function renderBlocks(lines) {
+    var out = '', i = 0, m;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (isBlank(line)) { i++; continue; }
+
+      if ((m = line.match(RE_FENCE))) {                         // 代码块
+        var fch = m[1].charAt(0), flen = m[1].length, lang = m[2].trim(), buf = [];
+        var closeRe = new RegExp('^\\s{0,3}' + (fch === '`' ? '`' : '~') + '{' + flen + ',}\\s*$');
+        i++;
+        while (i < lines.length && !closeRe.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++;
+        out += '<pre class="md-pre">' + (lang ? '<span class="md-lang">' + esc(lang) + '</span>' : '') +
+               '<code>' + esc(buf.join('\n')) + '</code></pre>';
+        continue;
+      }
+      if ((m = line.match(RE_HEAD))) {                          // 标题
+        var lv = m[1].length;
+        out += '<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>';
+        i++; continue;
+      }
+      if (RE_HR.test(line)) { out += '<hr>'; i++; continue; }  // 分隔线
+      if (isTableStart(line, lines[i + 1])) {                   // 表格
+        var head = splitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && !isBlank(lines[i]) && lines[i].indexOf('|') >= 0) { rows.push(splitRow(lines[i])); i++; }
+        out += '<table class="md-table"><thead><tr>' +
+          head.map(function (c) { return '<th>' + inline(c.trim()) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inline(c.trim()) + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table>';
+        continue;
+      }
+      if (RE_QUOTE.test(line)) {                                // 引用
+        var q = [];
+        while (i < lines.length && (m = lines[i].match(RE_QUOTE))) { q.push(m[1]); i++; }
+        out += '<blockquote class="md-quote">' + renderBlocks(q) + '</blockquote>';
+        continue;
+      }
+      if (isList(line)) {                                        // 列表
+        var items = [];
+        while (i < lines.length) {
+          var l = lines[i];
+          if (isList(l)) {
+            m = l.match(RE_LI);
+            items.push({ indent: indentWidth(m[1]), ordered: /\d/.test(m[2]), mk: m[2], text: m[3] });
+            i++; continue;
+          }
+          if (isBlank(l)) {
+            var k = i + 1;
+            while (k < lines.length && isBlank(lines[k])) k++;
+            if (k < lines.length && isList(lines[k])) { i = k; continue; }
+            break;
+          }
+          if (/^\s+\S/.test(l) && items.length && !startsBlock(l.trim(), lines[i + 1])) {
+            items[items.length - 1].text += '\n' + l.trim();
+            i++; continue;
+          }
+          break;
+        }
+        out += renderList(items);
+        continue;
+      }
+      var para = [line];                                         // 段落
+      i++;
+      while (i < lines.length && !isBlank(lines[i]) && !startsBlock(lines[i], lines[i + 1])) { para.push(lines[i]); i++; }
+      out += '<p>' + para.map(inline).join('<br>') + '</p>';
+    }
+    return out;
+  }
+  function renderMarkdown(src) { return renderBlocks(str(src).replace(/\r\n?/g, '\n').split('\n')); }
+
+  /* ========================================================
+     高亮：在渲染后的文字里找到原句，包上 .hl，并放一条批注
+     ======================================================== */
+  function textNodesOf(root, skipSel) {
+    var out = [];
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (skipSel && n.parentElement && n.parentElement.closest(skipSel)) continue;
+      out.push(n);
+    }
+    return out;
+  }
+  function stripMd(q) {
+    return q.replace(/\*\*|__|`/g, '')
+            .replace(/^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d{1,9}[.)]\s+)/gm, '')
+            .replace(/\|/g, '');
+  }
+  function findRange(root, quote) {
+    var nodes = textNodesOf(root, '.md-mk,.md-lang,.note,.note-orphans');
+    var norm = '', map = [];
+    nodes.forEach(function (node) {
+      var v = node.nodeValue;
+      for (var k = 0; k < v.length; k++) {
+        if (!/\s/.test(v.charAt(k))) { norm += v.charAt(k); map.push([node, k]); }
+      }
+    });
+    var cands = [quote, stripMd(quote)];
+    for (var c = 0; c < cands.length; c++) {
+      var q = cands[c].replace(/\s+/g, '');
+      if (!q) continue;
+      var idx = norm.indexOf(q);
+      if (idx >= 0) return { a: map[idx], b: map[idx + q.length - 1], nodes: nodes };
+    }
+    return null;
+  }
+  function wrapPart(node, s, e, k) {
+    var mid = node;
+    if (s > 0) mid = node.splitText(s);
+    if (e - s < mid.nodeValue.length) mid.splitText(e - s);
+    var span = document.createElement('span');
+    span.className = 'hl';
+    span.setAttribute('data-h', k);
+    mid.parentNode.insertBefore(span, mid);
+    span.appendChild(mid);
+    return span;
+  }
+  function makeNote(k, noteText, quoteText) {
+    var el = document.createElement('span');
+    el.className = 'note';
+    var mk = document.createElement('span');
+    mk.className = 'note-mark';
+    mk.textContent = '注 ' + (k + 1);
+    el.appendChild(mk);
+    if (quoteText != null) {
+      var q = document.createElement('span');
+      q.className = 'note-quote';
+      q.textContent = quoteText;
+      el.appendChild(q);
+    }
+    var t = document.createElement('span');
+    t.className = 'note-text';
+    t.textContent = noteText;
+    el.appendChild(t);
+    return el;
+  }
+  function placeNote(note, span, root) {
+    var block = span.closest('p,h1,h2,h3,h4,h5,h6,pre,table,li');
+    if (!block || !root.contains(block)) { root.appendChild(note); return; }
+    if (block.tagName === 'LI') {
+      var sub = null;
+      for (var c = block.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.tagName === 'UL' || c.tagName === 'OL') { sub = c; break; }
+      }
+      if (sub) block.insertBefore(note, sub); else block.appendChild(note);
+      return;
+    }
+    var ref = block;
+    while (ref.nextElementSibling && ref.nextElementSibling.classList.contains('note')) ref = ref.nextElementSibling;
+    ref.parentNode.insertBefore(note, ref.nextSibling);
+  }
+  function applyHighlight(root, quote, noteText, k) {
+    var r = findRange(root, quote);
+    var spans = [];
+    if (r) {
+      var nodes = r.nodes, ia = nodes.indexOf(r.a[0]), ib = nodes.indexOf(r.b[0]);
+      var parts = [];
+      for (var j = ia; j <= ib; j++) {
+        var nd = nodes[j];
+        var s = j === ia ? r.a[1] : 0;
+        var e = j === ib ? r.b[1] + 1 : nd.nodeValue.length;
+        if (s < e) parts.push([nd, s, e]);
+      }
+      parts.forEach(function (p) { spans.push(wrapPart(p[0], p[1], p[2], k)); });
+    }
+    var note;
+    if (spans.length) {
+      note = makeNote(k, noteText, null);
+      placeNote(note, spans[spans.length - 1], root);
+    } else {
+      // 没找到原句：批注带原句放到末尾，不改正文
+      var box = root.querySelector('.note-orphans');
+      if (!box) { box = document.createElement('div'); box.className = 'note-orphans'; root.appendChild(box); }
+      note = makeNote(k, noteText, '「' + quote + '」');
+      box.appendChild(note);
+    }
+    return { spans: spans, note: note, found: spans.length > 0 };
+  }
+
+  /* ========================================================
+     打字机：渲染好的 DOM 先清空，按字数逐步填回。
+     块级元素在它的第一个字出现前隐藏。
+     ======================================================== */
+  function Typer(root) {
+    this.root = root;
+    this.nodes = [];
+    this.blocks = [];
+    var self = this, count = 0;
+    (function walk(el) {
+      for (var ch = el.firstChild; ch; ch = ch.nextSibling) {
+        if (ch.nodeType === 3) {
+          var v = ch.nodeValue;
+          if (v.length) { self.nodes.push({ node: ch, full: v, start: count }); count += v.length; }
+        } else if (ch.nodeType === 1) {
+          if (ch.classList.contains('note') || ch.classList.contains('note-orphans') || ch.classList.contains('caret')) continue;
+          if (BLOCK[ch.tagName]) self.blocks.push({ el: ch, at: count });
+          walk(ch);
+        }
+      }
+    })(root);
+    this.total = count;
+    this.cur = -1;
+    this.ni = 0;
+    this.bi = 0;
+    this.lastNode = null;
+    this.set(0);
+  }
+  Typer.prototype.set = function (n, fade) {
+    n = clamp(Math.floor(n), 0, this.total);
+    if (n === this.cur) return;
+    var i, r;
+    if (this.cur < 0 || n < this.cur) {
+      for (i = 0; i < this.nodes.length; i++) this.nodes[i].node.nodeValue = '';
+      for (i = 0; i < this.blocks.length; i++) {
+        this.blocks[i].el.classList.add('pending');
+        this.blocks[i].el.classList.remove('fade-in');
+      }
+      this.ni = 0; this.bi = 0; this.cur = 0; this.lastNode = null;
+    }
+    var jump = n - this.cur > 60;
+    var j = this.ni;
+    while (j < this.nodes.length && this.nodes[j].start < n) {
+      r = this.nodes[j];
+      var show = Math.min(r.full.length, n - r.start);
+      if (show < r.full.length) {
+        var cc = r.full.charCodeAt(show - 1);
+        if (cc >= 0xD800 && cc <= 0xDBFF) show++;   // 不把一个表情拆成两半
+      }
+      if (r.node.nodeValue.length !== show) r.node.nodeValue = r.full.slice(0, show);
+      this.lastNode = r.node;
+      if (show >= r.full.length) j++; else break;
+    }
+    this.ni = j;
+    while (this.bi < this.blocks.length && (this.blocks[this.bi].at < n || n >= this.total)) {
+      var b = this.blocks[this.bi].el;
+      b.classList.remove('pending');
+      if (fade && jump) b.classList.add('fade-in');
+      this.bi++;
+    }
+    this.cur = n;
+  };
+
+  var caret = document.createElement('span');
+  caret.className = 'caret';
+  function placeCaret(typer) {
+    if (!typer) { if (caret.parentNode) caret.parentNode.removeChild(caret); return; }
+    var ref = typer.lastNode;
+    if (ref && ref.parentNode) {
+      if (caret.previousSibling !== ref || caret.parentNode !== ref.parentNode) ref.parentNode.insertBefore(caret, ref.nextSibling);
+    } else if (caret.parentNode !== typer.root || typer.root.firstChild !== caret) {
+      typer.root.insertBefore(caret, typer.root.firstChild);
+    }
+  }
+
+  /* ========================================================
+     时间线（单位：秒，速度 1 时）。默认控制在 40 到 70 秒。
+     ======================================================== */
+  var RATE = { user: 14, base: 42, skill: 24 };   // 每秒字数
+  var GAP = { intro: .6, afterUser: .8, baseRest: .7, afterBase: 1.0, focus: .9, afterSkill: .6, hl: 1.9, beforeChecks: .5, check: .75, foot: .9, tail: 1.6 };
+  var TARGET_MAX = 64, TARGET_MIN = 44;
+
+  function buildTimeline(ty, nH, nC, open) {
+    var stepC = open ? GAP.check : 0, holdC = (!open && nC > 0) ? 1.5 : 0;
+    var U = ty.user.total, Bfull = ty.base.total, B = Math.min(BASE_TYPED_MAX, Bfull), S = ty.skill.total;
+    var T0 = U / RATE.user + B / RATE.base + S / RATE.skill;
+    var fixed = GAP.intro + GAP.afterUser + (Bfull > B ? GAP.baseRest : 0) + GAP.afterBase + GAP.focus +
+                GAP.afterSkill + nH * GAP.hl + GAP.beforeChecks + nC * stepC + holdC + GAP.foot + GAP.tail;
+    var k = 1;
+    if (T0 > 0) {
+      if (fixed + T0 > TARGET_MAX) k = Math.max(12, TARGET_MAX - fixed) / T0;          // 原文太长：加速
+      else if (fixed + T0 < TARGET_MIN) k = Math.min(1.6, (TARGET_MIN - fixed) / T0);  // 太短：稍放慢，最多慢 1.6 倍
+    }
+    var tl = {}, c = GAP.intro, i;
+    var dU = U / RATE.user * k, dB = B / RATE.base * k, dS = S / RATE.skill * k;
+    tl.user = [c, dU]; c += dU + GAP.afterUser;
+    tl.base = [c, dB]; tl.baseTyped = B; c += dB;
+    if (Bfull > B) c += GAP.baseRest;
+    c += GAP.afterBase;
+    tl.dim = c; tl.focus = c; c += GAP.focus;
+    tl.skill = [c, dS]; c += dS + GAP.afterSkill;
+    tl.hl = [];
+    for (i = 0; i < nH; i++) { tl.hl.push(c); c += GAP.hl; }
+    c += GAP.beforeChecks;
+    tl.checks = [];
+    for (i = 0; i < nC; i++) { tl.checks.push(c); c += stepC; }
+    c += holdC;
+    tl.foot = c; c += GAP.foot + GAP.tail;
+    tl.end = c;
+    return tl;
+  }
+
+  /* ========================================================
+     状态
+     ======================================================== */
+  var stage = $('stage');
+  var el = {
+    saidBody: $('said-body'), saidScroll: $('said-scroll'),
+    baseBody: $('base-body'), baseScroll: $('base-scroll'), basePane: $('pane-base'),
+    skillBody: $('skill-body'), skillScroll: $('skill-scroll'),
+    checks: $('checks'), checkList: $('check-list'), colophon: $('colophon')
+  };
+  var state = {
+    t: 0, playing: false, tl: null, ty: null, hl: [], checkEls: [], checksOpen: params.get('checks') === 'open',
+    scale: 1, last: 0, manual: false, dirty: true,
+    scrollMode: { said: 'bottom', base: 'bottom', skill: 'bottom' }
+  };
+
+  /* ---------------- 静态信息 ---------------- */
+  function fillStatic() {
+    $('series').textContent = str(DATA.series) || '风谕的公开技能';
+    $('episode').textContent = DATA.episode != null && DATA.episode !== '' ? '第 ' + DATA.episode + ' 期' : '';
+    $('name-en').textContent = str(DATA.display_name_en);
+    $('name-zh').textContent = str(DATA.display_name_zh);
+    $('one-liner').textContent = str(DATA.one_liner_zh);
+    var published = DATA.published !== false;
+    $('install').textContent = published ? (str(DATA.install) || 'npx skills add Fengyu-AaronLi/fengyu-skills') : '尚未发布。发布后这里是安装命令';
+    $('install').classList.toggle('unpublished', !published);
+    $('install-prompt').hidden = !published;
+    $('sample-tag').hidden = !IS_SAMPLE;
+    document.title = (str(DATA.display_name_zh) || '演示') + ' · 演示回放' + (IS_SAMPLE ? '（示例）' : '');
+  }
+
+  function resultClass(r) {
+    if (r === '通过') return 'pass';
+    if (r === '未通过') return 'fail';
+    return 'skip';
+  }
+
+  /* ---------------- 载入一个用例 ---------------- */
+  function loadCase(i) {
+    var c = CASES[i] || {};
+    var base = c.baseline || {}, sk = c.with_skill || {};
+    var baseOut = str(base.output), skOut = str(sk.output);
+
+    $('case-no').textContent = CASES.length ? pad2(i + 1) + ' / ' + pad2(CASES.length) : '00 / 00';
+    $('case-title').textContent = CASES.length ? str(c.title) : '没有可回放的用例';
+
+    $('base-label').textContent = $('base-label-2').textContent = str(base.label) || '没装技能';
+    $('skill-label').textContent = str(sk.label) || '装了技能';
+    $('base-meta').textContent = $('base-meta-2').textContent = fmtInt(charCount(baseOut)) + ' 字';
+    $('skill-meta').textContent = fmtInt(charCount(skOut)) + ' 字';
+    $('base-sum').textContent = baseOut.replace(/\s+/g, ' ').trim() || '（无输出）';
+
+    if (caret.parentNode) caret.parentNode.removeChild(caret);
+    el.saidBody.textContent = str(c.input);
+    el.baseBody.innerHTML = renderMarkdown(baseOut);
+    el.skillBody.innerHTML = renderMarkdown(skOut);
+
+    var hls = (Array.isArray(c.highlights) ? c.highlights : []).filter(function (h) { return h && h.quote != null; });
+    state.hl = hls.map(function (h, k) { return applyHighlight(el.skillBody, str(h.quote), str(h.note), k); });
+
+    state.ty = { user: new Typer(el.saidBody), base: new Typer(el.baseBody), skill: new Typer(el.skillBody) };
+
+    var checks = Array.isArray(c.checks) ? c.checks.filter(function (x) { return x; }) : [];
+    el.checkList.innerHTML = '';
+    state.checkEls = checks.map(function (ck, k) {
+      var li = document.createElement('li');
+      li.className = 'check';
+      var no = document.createElement('span'); no.className = 'check-no'; no.textContent = pad2(k + 1);
+      var it = document.createElement('span'); it.className = 'check-item'; it.textContent = str(ck.item);
+      var st = document.createElement('span'); st.className = 'stamp ' + resultClass(str(ck.result)); st.textContent = str(ck.result) || '未检查';
+      li.appendChild(no); li.appendChild(it); li.appendChild(st);
+      el.checkList.appendChild(li);
+      return li;
+    });
+    var cnt = { pass: 0, fail: 0, skip: 0 };
+    checks.forEach(function (ck) { cnt[resultClass(str(ck.result))]++; });
+    $('checks-total').textContent = checks.length ? '共 ' + checks.length + ' 项，只查字面' : '';
+    var stampBox = $('checks-stamps');
+    stampBox.textContent = '';
+    [['pass', '通过'], ['fail', '未通过'], ['skip', '未检查']].forEach(function (p) {
+      if (!cnt[p[0]]) return;
+      var sp = document.createElement('span'); sp.className = 'stamp ' + p[0];
+      sp.appendChild(document.createTextNode(p[1]));
+      var b = document.createElement('b'); b.textContent = String(cnt[p[0]]); sp.appendChild(b);
+      stampBox.appendChild(sp);
+    });
+
+    var run = c.run || {};
+    var prov = $('provenance');
+    prov.textContent = '';
+    var bits = [IS_SAMPLE ? '示例数据，不是真实运行' : '真实运行回放'];
+    if (run.model) bits.push('模型 ' + str(run.model));
+    if (run.date) bits.push(str(run.date));
+    var lab = document.createElement('span');
+    lab.className = 'label';
+    lab.textContent = IS_SAMPLE ? 'Sample · ' : 'Real run · ';
+    prov.appendChild(lab);
+    prov.appendChild(document.createTextNode(bits.join(' · ')));
+
+    state.tl = buildTimeline(state.ty, state.hl.length, state.checkEls.length, state.checksOpen);
+    state.t = 0;
+    state.manual = false;
+    stage.classList.remove('instant');
+    [el.saidScroll, el.baseScroll, el.skillScroll].forEach(function (s) { s.scrollTop = 0; s.classList.remove('scrolled'); s.classList.remove('more'); });
+    apply(0);
+    updateStatus();
+  }
+
+  /* ========================================================
+     按时间点把画面摆到位。任何时间点都可以直接摆，
+     所以暂停、重来、跳到结尾都走这一个函数。
+     ======================================================== */
+  function apply(t) {
+    var tl = state.tl, ty = state.ty;
+    function prog(seg) { return seg[1] <= 0 ? (t >= seg[0] ? 1 : 0) : clamp((t - seg[0]) / seg[1], 0, 1); }
+
+    ty.user.set(prog(tl.user) * ty.user.total);
+
+    var baseEnd = tl.base[0] + tl.base[1];
+    var bn = t < tl.base[0] ? 0 : (t < baseEnd ? prog(tl.base) * tl.baseTyped : ty.base.total);
+    ty.base.set(bn, true);
+
+    var skillEnd = tl.skill[0] + tl.skill[1];
+    ty.skill.set(prog(tl.skill) * ty.skill.total);
+
+    stage.setAttribute('data-focus', t >= tl.focus ? 'skill' : 'base');
+    el.basePane.classList.toggle('dim', t >= tl.dim);
+
+    var lastOn = -1;
+    state.hl.forEach(function (h, i) {
+      var on = t >= tl.hl[i];
+      if (on) lastOn = i;
+      h.spans.forEach(function (s) { s.classList.toggle('on', on); });
+      h.note.classList.toggle('on', on);
+    });
+
+    state.checkEls.forEach(function (li, i) { li.classList.toggle('on', t >= tl.checks[i]); });
+    el.checks.classList.toggle('shown', state.checkEls.length > 0 && t >= tl.checks[0]);
+    el.colophon.classList.toggle('on', t >= tl.foot);
+
+    // 光标跟着正在打字的那一栏
+    var userEnd = tl.user[0] + tl.user[1];
+    var active = null;
+    if (t < userEnd) active = ty.user;
+    else if (t < baseEnd) active = ty.base;
+    else if (t >= tl.focus && t < skillEnd) active = ty.skill;
+    placeCaret(active);
+
+    // 滚动目标
+    var skillMode = 'bottom';
+    if (lastOn >= 0) {
+      var h = state.hl[lastOn];
+      skillMode = h.found ? h.spans[0] : h.note;
+    }
+    // 用户的话打完后滚回开头：结尾画面要露出提问本身，不是长附件的尾巴
+    state.scrollMode = { said: t >= userEnd + 0.5 ? 'top' : 'bottom', base: 'bottom', skill: skillMode };
+    state.dirty = false;
+  }
+
+  /* ---------------- 自动滚动（每帧缓动） ---------------- */
+  function relTop(node, container) {
+    return (node.getBoundingClientRect().top - container.getBoundingClientRect().top) / state.scale + container.scrollTop;
+  }
+  function scrollOne(box, mode, instant) {
+    var max = box.scrollHeight - box.clientHeight;
+    if (max <= 0) { if (box.scrollTop) box.scrollTop = 0; box.classList.remove('scrolled'); box.classList.remove('more'); return; }
+    if (!state.manual) {
+      var target = max;
+      if (mode && mode.nodeType === 1) target = relTop(mode, box) - box.clientHeight * 0.32;
+      if (mode === 'top') target = 0;
+      target = clamp(target, 0, max);
+      var d = target - box.scrollTop;
+      if (Math.abs(d) >= 0.5) {
+        if (instant) box.scrollTop = target;
+        else {
+          var step = d * 0.16;
+          if (Math.abs(step) < 1) step = d > 0 ? Math.min(1, d) : Math.max(-1, d);
+          box.scrollTop = box.scrollTop + step;
+        }
+      }
+    }
+    box.classList.toggle('scrolled', box.scrollTop > 2);
+    box.classList.toggle('more', box.scrollTop < max - 2);
+  }
+  function scrollStep() {
+    var instant = stage.classList.contains('instant');
+    scrollOne(el.saidScroll, state.scrollMode.said, instant);
+    scrollOne(el.baseScroll, state.scrollMode.base, instant);
+    scrollOne(el.skillScroll, state.scrollMode.skill, instant);
+  }
+
+  /* ---------------- 主循环 ---------------- */
+  function frame(now) {
+    var dt = state.last ? Math.min(0.5, (now - state.last) / 1000) : 0;   // 帧率低到每秒 2 帧也按真实时间走；切走再回来最多跳半秒
+    state.last = now;
+    if (state.playing) {
+      state.t = Math.min(state.tl.end, state.t + dt * SPEED);
+      apply(state.t);
+      if (state.t >= state.tl.end) { state.playing = false; updateStatus(); }
+    } else if (state.dirty) {
+      apply(state.t);
+    }
+    scrollStep();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- 缩放与版式 ---------------- */
+  function fit() {
+    var d = DIMS[ratio], W = d[0], H = d[1];
+    stage.style.width = W + 'px';
+    stage.style.height = H + 'px';
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var s = Math.min(vw / W, vh / H);
+    state.scale = s;
+    stage.style.transform = 'translate(' + ((vw - W * s) / 2) + 'px,' + ((vh - H * s) / 2) + 'px) scale(' + s + ')';
+  }
+  function setRatio(r) {
+    ratio = r;
+    stage.classList.remove('r-9x16', 'r-16x9');
+    stage.classList.add('r-' + r);
+    fit();
+    state.dirty = true;
+    updateStatus();
+  }
+
+  /* ---------------- 控制 ---------------- */
+  function updateStatus() {
+    if (!state.tl) return;
+    var s;
+    if (state.playing) s = '播放中';
+    else if (state.t >= state.tl.end) s = '已到结尾';
+    else if (state.t === 0) s = '就绪';
+    else s = '已暂停';
+    var n = CASES.length;
+    $('status').textContent = s + ' · 用例 ' + (n ? caseIdx + 1 : 0) + '/' + n + ' · 全程约 ' + Math.round(state.tl.end / SPEED) + ' 秒 · ' +
+      (ratio === '9x16' ? '竖屏' : '横屏') + (SPEED !== 1 ? ' · ' + SPEED + ' 倍速' : '');
+    document.body.classList.toggle('playing', state.playing);
+  }
+  function play() {
+    stage.classList.remove('instant');
+    state.manual = false;
+    state.playing = true;
+    state.last = 0;
+    updateStatus();
+  }
+  function togglePlay() {
+    if (state.playing) { state.playing = false; updateStatus(); return; }
+    if (state.t >= state.tl.end) { restart(true); return; }
+    play();
+  }
+  function restart(autoplay) {
+    state.playing = false;
+    stage.classList.remove('instant');
+    state.t = 0;
+    state.manual = false;
+    [el.saidScroll, el.baseScroll, el.skillScroll].forEach(function (s) { s.scrollTop = 0; });
+    apply(0);
+    if (autoplay) play(); else updateStatus();
+  }
+  function jumpEnd() {
+    state.playing = false;
+    stage.classList.add('instant');
+    state.manual = false;
+    state.t = state.tl.end;
+    apply(state.t);
+    scrollStep();
+    updateStatus();
+  }
+  function toggleChecks() {
+    if (!state.tl) return;
+    var atEnd = state.t >= state.tl.end - 0.001, t = state.t;
+    state.checksOpen = !state.checksOpen;
+    el.checks.classList.toggle('open', state.checksOpen);
+    state.tl = buildTimeline(state.ty, state.hl.length, state.checkEls.length, state.checksOpen);
+    state.t = atEnd ? state.tl.end : Math.min(t, state.tl.end);
+    apply(state.t);
+    scrollStep();
+    updateStatus();
+  }
+  function switchCase(d) {
+    if (!CASES.length) return;
+    state.playing = false;
+    caseIdx = (caseIdx + d + CASES.length) % CASES.length;
+    loadCase(caseIdx);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (e.code === 'Space' || k === ' ' || k === 'Spacebar') { e.preventDefault(); if (!e.repeat) togglePlay(); return; }
+    switch (k) {
+      case 'r': case 'R': restart(state.playing); break;
+      case 'ArrowRight': e.preventDefault(); switchCase(1); break;
+      case 'ArrowLeft': e.preventDefault(); switchCase(-1); break;
+      case '1': setRatio('9x16'); break;
+      case '2': setRatio('16x9'); break;
+      case 'f': case 'F': jumpEnd(); break;
+      case 'c': case 'C': toggleChecks(); break;
+      case 'h': case 'H': document.body.classList.toggle('no-hints'); break;
+      default: return;
+    }
+  });
+  // 暂停时可以用滚轮手动看原文；再播放时恢复自动滚动
+  stage.addEventListener('wheel', function () { if (!state.playing) state.manual = true; }, { passive: true });
+  window.addEventListener('resize', fit);
+
+  /* ---------------- 启动 ---------------- */
+  fillStatic();
+  el.checks.classList.toggle('open', state.checksOpen);
+  setRatio(ratio);
+  loadCase(caseIdx);
+  requestAnimationFrame(frame);
+  /* 网址带 ?end=1 时直接停在结尾态，截封面图用 */
+  if (params.get('end') === '1') { setTimeout(jumpEnd, 60); }
+  /* ?t=秒数 停在某个时间点（截中间画面用）；?play=1 打开就自动播放 */
+  var tJump = parseFloat(params.get('t'));
+  if (isFinite(tJump)) {
+    setTimeout(function () {
+      state.playing = false;
+      stage.classList.add('instant');
+      state.t = clamp(tJump, 0, state.tl.end);
+      apply(state.t); scrollStep(); updateStatus();
+    }, 60);
+  }
+  if (params.get('play') === '1') { setTimeout(function () { if (!state.playing) togglePlay(); }, 300); }
+})();
+</script>
+</body>
+</html>

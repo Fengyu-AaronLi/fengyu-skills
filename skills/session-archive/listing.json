@@ -1,0 +1,21 @@
+{
+  "display_name_zh": "对话存档",
+  "display_name_en": "Session Archive",
+  "one_liner_zh": "把对话存成一张卡片，新对话里接着聊",
+  "description_zh": "说「存档」，它把这次对话压成一页卡片：定了什么、否掉了什么、没做完的、下一步第一件事，每条决定都带一句原话当依据。在新对话里贴回卡片说「接上」，它先三行复述，等你确认再往下做。卡片是纯文本，可以贴到别处。",
+  "description_en": "Say \"archive this\" and it turns the conversation into a one-page card: decisions with the quote that backs each one, rejected options, open items and the single next step. Paste the card into a new chat, say \"pick up from this\", and it recaps in three lines and waits for your OK before going on. The card is plain text, so you can paste it elsewhere.",
+  "examples_zh": [
+    "存档",
+    "把这次聊的存一下",
+    "接上，这是上次的卡片"
+  ],
+  "examples_en": [
+    "archive this",
+    "save this session",
+    "pick up from this card"
+  ],
+  "version": "1.0.0",
+  "author": "风谕 Fengyu (Aaron Li)",
+  "license": "MIT",
+  "episode": 2
+}

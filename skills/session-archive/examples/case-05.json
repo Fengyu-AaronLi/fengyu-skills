@@ -1,0 +1,67 @@
+{
+  "id": "case-05",
+  "title": "英文对话说 archive this，小标题换成英文",
+  "input": "The attachment is the full text of this conversation. The last line, \"archive this\", is what I'm saying now. See attachment.\n\n===== 附件：english-chat-notes.md =====\n(Everything below is fictional. The people, the apps \"Quillbarn\" and \"Plainpage\", and all numbers are made up.)\n\nUser: I keep losing track of my reading notes. I want to pick one note app and set up a weekly review. Can you help me think it through?\n\nAssistant: Sure. What do you read mostly, and on which devices?\n\nUser: Mostly ebooks on my phone, sometimes paper books at home. I'm choosing between Quillbarn and Plainpage.\n\nAssistant: Quillbarn has highlights import from ebook readers and tags. Plainpage is just plain text files, very fast, works offline, but no import.\n\nUser: Highlight import sounds great. Let's go with Quillbarn.\n\nAssistant: Okay, Quillbarn for now. Now the review: how often, and how long?\n\nUser: I'd say every Sunday evening, about thirty minutes.\n\nAssistant: Sunday evening, thirty minutes. What happens in the review?\n\nUser: I go through the week's highlights and write three lines on what I'd actually use.\n\nAssistant: Good. One thing to check: Quillbarn's import only works on the paid plan, which is 6 dollars a month, and the export format is its own, so moving out later is painful.\n\nUser: Oh, I didn't know that. I really don't want my notes locked in. Forget Quillbarn then. Plainpage it is, I'll just type the highlights myself, honestly typing them makes me think more anyway.\n\nAssistant: Got it, switching to Plainpage. Typing the highlights by hand also slows you down in a good way.\n\nUser: Yes. And the rule is: if I can't write three lines about a book, I don't keep notes on it.\n\nAssistant: That's a clear rule. Anything else for the review?\n\nUser: A friend said I should also do a monthly review, maybe. Not sure. Oh, and the folder structure, one folder per book or one big file per month? Let's decide that later, I want to try both first.\n\nAssistant: Noted, folder structure is open. Want to start tonight?\n\nUser: Yes, first thing: install Plainpage and type up the highlights from the book I finished this week.\n\nAssistant: Sounds good.\n\nUser: Great, archive this.\n",
+  "baseline": {
+    "label": "没装技能",
+    "output": "Based on our conversation in the attachment, here is a summary of the system and habits we set up, ready to be archived:\n\n### **Reading & Note-Taking System**\n\n*   **App Chosen:** **Plainpage** (chosen over Quillbarn to avoid proprietary lock-in and high monthly fees).\n*   **Workflow:** \n    *   Manually type highlights into Plainpage (the friction of typing encourages deeper thinking).\n    *   **Rule:** If you can't write a 3-line summary of what you'll actually use from a book, don't keep notes on it.\n*   **Folder Structure:** Currently undecided (testing both \"one folder per book\" and \"one big file per month\" before committing).\n*   **Review Routine:** \n    *   **Frequency:** Every Sunday evening.\n    *   **Duration:** 30 minutes.\n    *   **Action:** Go through the week's highlights and write a 3-line practical application for each.\n    *   *Note:* Monthly reviews are currently on hold/undecided.\n\n**Immediate Next Step:** Install Plainpage and type up the highlights from the book finished this week. \n\n*Saved to archive.*"
+  },
+  "with_skill": {
+    "label": "装了技能",
+    "output": "```\n【对话存档 v1 · Session Archive v1】\nTopic: Weekly reading review app selection and setup　Date: Unknown\n\nSummary\nUser chose Plainpage for reading notes and decided on Sunday evening reviews, leaving folder structure for later.\n\nDecisions\n- Choose Plainpage instead of Quillbarn for notes. Quillbarn locks in notes with its export format. Evidence: \"Plainpage it is, I'll just type the highlights myself\"\n- Schedule weekly review for Sunday evening for thirty minutes. Evidence: \"every Sunday evening, about thirty minutes\"\n- Review process: go through the week's highlights and write three lines on what would actually be used. Evidence: \"I go through the week's highlights and write three lines on what I'd actually use\"\n- Rule: if unable to write three lines about a book, do not keep notes on it. Evidence: \"if I can't write three lines about a book, I don't keep notes on it\"\n\nRejected\n- Quillbarn. Overturned by: the paid plan requirement ($6/month) and locked-in export format. Evidence: \"I really don't want my notes locked in. Forget Quillbarn then.\"\n\nOpen\n- Monthly review (mentioned by a friend, not sure yet).\n- Folder structure (one folder per book or one big file per month), decided to try both first and \"decide that later\".\n\nNext\n- Install Plainpage and type up the highlights from the book finished this week.\n\nKeep verbatim\n- \"if I can't write three lines about a book, I don't keep notes on it\"\n```\n\nCheck\n- Quote evidence: PASS. Each decision has a direct quote from the dialogue.\n- Changed minds: PASS. The rejected Quillbarn decision is correctly placed in the Rejected section and not in Decisions.\n- Next step: PASS. Exactly one next step is listed based on the conversation."
+  },
+  "highlights": [
+    {
+      "quote": "Monthly review (mentioned by a friend, not sure yet).",
+      "note": "朋友随口一说没当决定"
+    },
+    {
+      "quote": "Evidence: \"every Sunday evening, about thirty minutes\"",
+      "note": "英文对话里决定也带原话"
+    }
+  ],
+  "checks": [
+    {
+      "item": "必须出现：Decisions",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：Rejected",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：Quillbarn",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：Next",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：PASS",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：定了什么",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：下一步",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：否掉了什么",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：检查结果",
+      "result": "通过"
+    }
+  ],
+  "run": {
+    "date": "2026-12-13",
+    "model": "Gemini 3.5 Flash-Lite（免费档）",
+    "host": "纯聊天。技能全文贴进提问，没有工具，不能读写文件",
+    "note": "检查项是机械比对，只查关键词有没有出现。国内模型未检查。"
+  }
+}

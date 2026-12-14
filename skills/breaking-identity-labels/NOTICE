@@ -1,0 +1,28 @@
+署名与改编说明（NOTICE）
+
+一、上游作品
+
+- 作品名：dbskill
+- 作者：dontbesilent
+- 原始仓库：https://github.com/dontbesilent2025/dbskill
+- 固定提交：8282f010964601070334dd7350973386abff6d2b（2026-07-29，下面简称 8282f01）
+- 当时的许可：CC BY-NC 4.0，https://creativecommons.org/licenses/by-nc/4.0/
+- 上游版权声明：Copyright (c) 2026 dontbesilent
+
+二、借用了什么
+
+本技能的完整版先独立写好了问题说明、最初的几条基线用例和拆解结构，之后才审阅上游。审阅上游提交 8282f01 后，借用了几条抽象做法：把宽泛的概念拉回具体的使用和看得到的事；信息不够时保留未知，只要最能改变结论的那一条补充信息；把分流判断和后面的具体处理分开。借的是做法，没有照抄上游的文字、案例、测试、脚本、模板、命令名或固定结尾。本技能没有引用或改写上游在 2026-11-02 改许可以后的任何文字。
+
+三、这一版做了什么改动
+
+这是完整版的轻量版：去掉了命令行、数据结构、状态记录和校验脚本，只保留一份纯提示词的 SKILL.md。输出改成六栏加一个小实验和一个问题；安全优先、临床诊断不拆、不换新标签这几条规则由本项目独立编写。
+
+四、背书
+
+本改编不代表 dontbesilent 对本技能或本项目的认可或背书。
+
+Attribution (English)
+
+The full version of this skill wrote its own problem spec, initial baseline cases and breakdown structure before reviewing dbskill by dontbesilent. It then drew on abstract practices from commit 8282f010964601070334dd7350973386abff6d2b (2026-07-29), released at that time under CC BY-NC 4.0: bring broad labels back to concrete use and observable facts; keep unknowns open and ask only for the smallest piece of information that could change the conclusion; separate routing from the handling that follows. No upstream text, cases, tests, scripts, templates, command names or fixed endings were copied, and nothing written after the upstream license change on 2026-11-02 is used. This lite version removes the command line, schemas, state and validators and keeps a single prompt-only SKILL.md. This adaptation does not imply endorsement by dontbesilent.
+
+Upstream: dbskill by dontbesilent, https://github.com/dontbesilent2025/dbskill, commit 8282f010964601070334dd7350973386abff6d2b (2026-07-29). License at that commit: CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/. Upstream copyright: Copyright (c) 2026 dontbesilent.

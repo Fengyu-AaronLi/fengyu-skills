@@ -1,0 +1,55 @@
+署名与改编说明（NOTICE）
+
+一、上游作品
+
+- 作品：superpowers 中的 verification-before-completion 技能
+- 作者：Jesse Vincent（GitHub 账号 obra）
+- 仓库：https://github.com/obra/superpowers
+- 许可：MIT
+- 上游版权行：Copyright (c) 2025 Jesse Vincent
+  （2026-12-13 从上游仓库 obra/superpowers 的 main 分支 LICENSE 文件照抄。obra 是作者 Jesse Vincent 的 GitHub 账号。）
+
+二、借用了什么
+
+SKILL.md 里「A. 说『做完了』之前」这一节改编自上游的 verification-before-completion：没有本轮的验证证据就不说完成，先想清楚哪条检查能证明这句话、重新跑、读完输出再说。本项目用自己的话重写，按「只靠聊天也能走完」重新组织了步骤，加了没有证据时怎么起草消息的做法。
+
+三、其余部分
+
+文件验收的流程、scripts/inspect_artifact.py、evals 里的样例和用例，由本项目独立编写，按 LICENSE 中的 MIT 许可发布。
+
+四、背书
+
+本改编不代表上游作者对本技能或本项目的认可或背书。
+
+五、上游许可全文（MIT）
+
+Copyright (c) 2025 Jesse Vincent
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Attribution (English)
+
+The "before you say it is done" section of SKILL.md is adapted from the
+verification-before-completion skill in obra/superpowers
+(https://github.com/obra/superpowers), MIT License. Upstream copyright line:
+"Copyright (c) 2025 Jesse Vincent", copied on 2026-12-13 from the LICENSE file
+on the main branch of obra/superpowers. The
+section was rewritten in our own words. The file inspection workflow, the
+script and the eval fixtures are original to this project. This adaptation
+does not imply endorsement by the upstream author.

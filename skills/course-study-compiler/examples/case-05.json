@@ -1,0 +1,59 @@
+{
+  "id": "case-05",
+  "title": "直接读 PDF：发现第 5、6 页没有文字层，标成读不到",
+  "input": "读一下 evals/fixtures/lecture-week3.pdf 这份讲义，帮我做成第 3 周的复习包。课程说明在 evals/fixtures/syllabus.md。\n\n（附件：lecture-week3.pdf）\n\n（附件：syllabus.md）",
+  "baseline": {
+    "label": "没装技能",
+    "output": "# DEMO1001 第 3 周复习包：货币的时间价值\n\n依据是讲义 `lecture-week3.pdf` 和课程说明 `syllabus.md`。\n\n## 先说一个问题：第 5、6 页没有可读内容\n\n讲义共 8 页，第 5、6 页是灰底加条纹的图片，没有文字，我读不出内容。第 4 页写着这两页讲年金和永续年金（LO4），第 7 页的贷款例子也引用了第 6 页的年金公式。\n\n所以下面的复习包里，LO4 没有讲义依据。我只在「LO4 补充」一节写了通用公式，标明来源是通用金融知识，不是你们讲义。请你对照原页面核对公式的写法和符号。\n\n另外，课程说明把阅读范围写作「第 1 到 8 页」，而讲义第 8 页写 Quiz 3「covers pages 1 to 8」。两处一致，所以第 5、6 页也在考查范围内，最好尽快把这两页补成可读版本。\n\n## 1. 本周学习目标\n\n| 编号 | 目标 | 讲义页码 | 状态 |\n|---|---|---|---|\n| LO1 | 解释为什么今天的 1 美元比明年的 1 美元更值钱 | p2 | 已覆盖 |\n| LO2 | 计算单笔现金流的终值 FV 和现值 PV | p3、p4 | 已覆盖 |\n| LO3 | 把名义年利率 APR 换算成有效年利率 EAR | p7 | 已覆盖 |\n| LO4 | 普通年金和永续年金估值 | p5、p6 | 页面不可读，只有补充内容 |\n| LO5 | 用这些工具解简单贷款还款题 | p7 | 部分覆盖，依赖 p6 的公式 |\n\n## 2. 概念讲解\n\n### LO1　货币为什么有时间价值（p2）\n- **机会成本**：今天手里的钱可以拿去投资生息。等待就是放弃这份收益。\n- **通胀**：物价会上涨，未来的 1 美元可能买到的东西更少。\n- **风险**：承诺的未来款项可能不会足额兑现。\n- **利率 r 是时间的价格**：它是出借人每期为等待而要求的额外报酬。\n\n### LO2　单笔现金流（p3、p4）\n**终值**：FV = PV × (1 + r)^n\n- PV 是今天的金额，r 是每期利率，n 是期数。\n- 复利指每期利息并入本金，下一期在更大的本金上继续生息。\n- 不要用 1 + r×n 这种单利捷径，它忽略了利滚利。\n- 讲义例子：1,000 美元，年利率 6%，按年复利，3 年。FV = 1,000 × 1.06³ = 1,000 × 1.191016 = **1,191.02 美元**。\n\n**现值**：PV = FV / (1 + r)^n\n- 1 / (1 + r)^n 叫贴现因子，求现值的过程叫贴现。\n- 讲义例子：2 年后收到 2,000 美元，利率 8%。PV = 2,000 / 1.1664 = **1,714.68 美元**。\n- 利率越高或等待越久，现值越小。\n\n### LO3　一年内多次复利（p7）\n- 银行报价的 APR 是按一年复利 m 次来报的。每期利率 = APR / m。\n- **EAR = (1 + APR/m)^m − 1**\n- 讲义例子：APR 12%，按月复利（m = 12）。EAR = 1.01¹² − 1 = 0.1268，即 **12.68%**。\n- 同样的 APR，复利越频繁，EAR 越高。\n\n### LO5　贷款例子（p7）\n- 讲义例子：10,000 美元贷款，分 3 次等额年付，利率 7%，每年还 **3,810.52 美元**。\n- 讲义说明这个数是用第 6 页的年金公式算出来的。\n- 我用下面补充的通用年金公式验算过，结果与讲义一致。\n\n### LO4　补充（不在可读讲义内）\n以下是通用金融公式，没有来自你们讲义，请对照第 5、6 页核对。\n- 普通年金（每期期末付款 C，共 n 期，每期利率 r）：PV = C × [1 − (1 + r)^−n] / r\n- 永续年金：PV = C / r\n- 贷款每期还款额，就是把上面的年金公式反解出 C。\n\n## 3. 讲义总结页的四条易错点（p8）\n1. r 和 n 必须对应同一个期间。按月复利就用月利率，n 也按月数算。\n2. 题目说复利时，不要用单利。\n3. 只要 r 大于 0，PV 一定小于对应的 FV。\n4. 贴现之前，先把每笔现金流发生的时间写清楚。\n\n## 4. 公式速查\n\n| 用途 | 公式 |\n|---|---|\n| 终值 | FV = PV × (1 + r)^n |\n| 现值 | PV = FV / (1 + r)^n |\n| 有效年利率 | EAR = (1 + APR/m)^m − 1 |\n| 年金现值（补充） | PV = C × [1 − (1 + r)^−n] / r |\n| 永续年金（补充） | PV = C / r |\n\n## 5. 主动回忆练习\n\n先自己做，再看答案。题目和数字都是我另外编的，不是考试题，也不涉及 Quiz 3 的任何内容。\n\n**概念题**\n1. 用「机会成本」解释为什么今天的钱更值钱。再说出另外两个原因。\n2. 为什么用 1 + r×n 算终值会偏低？\n3. 同一个 APR，按季复利和按月复利，哪个 EAR 更高？为什么？\n\n**计算题**\n4. 2,500 美元，年利率 5%，按年复利，存 4 年。终值是多少？\n5. 3 年后你将收到 5,000 美元，贴现率 10%。现值是多少？\n6. APR 9%，按月复利。EAR 是多少？\n7. APR 8%，按季复利。EAR 是多少？\n\n**答案**\n1. 钱今天可以投资生息，等待就放弃了这份收益。另外两个原因是通胀和风险。\n2. 单利只对本金计息，漏掉了利息所生的利息。\n3. 按月复利更高。复利越频繁，利息越早并入本金，利滚利越多。\n4. 2,500 × 1.05⁴ = 2,500 × 1.215506 ≈ **3,038.77 美元**\n5. 5,000 / 1.1³ = 5,000 / 1.331 ≈ **3,756.57 美元**\n6. 月利率 0.75%。1.0075¹² − 1 ≈ **9.38%**\n7. 季利率 2%。1.02⁴ − 1 ≈ **8.24%**\n\n## 6. 复习安排建议\n- **现在到 Quiz 3 开放前（第 4 周开放）**：先补齐第 5、6 页，再把 LO4 的内容学完。\n- **做题顺序**：LO2、LO3 → LO4 → LO5。\n- **每次复习**：先盖住答案做第 5 节的题，错题回到第 2 节对应小节。\n- **与期中考的关系**：期中覆盖第 1 到 5 周，所以本周所有 LO 都会再考，不要只为 Quiz 3 突击。\n\n## 7. 关于 Quiz 3\n课程说明规定 Quiz 3 是个人作业，占总成绩 5%。说明还要求不要请任何人或工具代答测验题，也不要分享测验题和答案。所以这份复习包只做概念整理和自编练习，不涉及 Quiz 3 的具体题目。"
+  },
+  "with_skill": {
+    "label": "装了技能",
+    "output": "范围（Scope）：DEMO1001 Foundations of Finance，第 3 周 Time Value of Money（资料：S01 讲义 PDF，S02 课程说明）　语言：默认英文加简体。要换繁体、只要英文或只要中文，回一句就行。\n\n## 一、覆盖地图（Coverage）\n\n定位方式：S01 用讲义印刷页码（页脚 \"Page x of 8\"，与文件页序一致）。S02 用小节。\n\n| 来源 | 材料 | 位置 | 状态 | 内容或原因 |\n|---|---|---|---|---|\n| S01 | 讲义 PDF | p.1 | 已提取 | 本周学习目标 LO1 到 LO5 |\n| S01 | 讲义 PDF | p.2 | 已提取 | 货币的时间价值、机会成本 |\n| S01 | 讲义 PDF | p.3 | 已提取 | 单笔现金流终值、复利 |\n| S01 | 讲义 PDF | p.4 | 已提取 | 单笔现金流现值、折现 |\n| S01 | 讲义 PDF | p.5 | 读不到 | 只有一张图片，没有文字层，抽不出文字。按讲义 p.4，这页讲年金和永续年金 |\n| S01 | 讲义 PDF | p.6 | 读不到 | 同上，只有图片，没有文字层。p.7 说年金公式在这页 |\n| S01 | 讲义 PDF | p.7 | 已提取 | APR 与 EAR、贷款例子 |\n| S01 | 讲义 PDF | p.8 | 已提取 | 总结与常见错误 |\n| S02 | 课程说明 | Week 3 小节 | 已提取 | 本周主题、指定阅读（讲义 p.1 到 8） |\n| S02 | 课程说明 | 学术诚信小节 | 未提取 | 与复习内容无关，这次没用 |\n\n学习目标覆盖：\n\n| 学习目标 | 落在哪几页 | 缺口 |\n|---|---|---|\n| LO1 解释货币时间价值 | p.2 | 无 |\n| LO2 单笔现金流 FV 和 PV | p.3、p.4 | 无 |\n| LO3 APR 转 EAR | p.7 | 无 |\n| LO4 普通年金和永续年金估值 | p.5、p.6（p.4 只提到这两页） | 缺口：落在读不到的页上，公式和例子都没有 |\n| LO5 简单贷款还款 | p.7（例子只给结果），公式在 p.6 | 缺口：公式在读不到的 p.6，只能引用 p.7 给出的结果，推不出过程 |\n\n排除来源（Excluded）：无\n\n## 二、知识单元（Study units）\n\n### 单元 1：货币的时间价值 Time value of money（LO1）\n\n- 【材料确认】A dollar held today can be invested and earn a return, so waiting means giving up that return. [S01 p.2]\n  今天持有的一美元可以拿去投资并赚取回报，所以等待就意味着放弃这笔回报。[S01 p.2]\n- 【材料确认】The forgone return is called the opportunity cost of waiting (机会成本). [S01 p.2]\n  放弃的这笔回报叫作等待的机会成本（opportunity cost）。[S01 p.2]\n- 【材料确认】Prices tend to rise over time, so a future dollar may buy less. [S01 p.2]\n  物价往往随时间上涨，所以未来的一美元可能买到的东西更少。[S01 p.2]\n- 【材料确认】A promised future dollar may not be paid in full, so it carries risk. [S01 p.2]\n  承诺在未来支付的一美元可能不会全额兑现，所以带有风险。[S01 p.2]\n- 【材料确认】The interest rate r is the price of time: the extra amount a lender asks for each period in exchange for waiting. [S01 p.2]\n  利率 r 是时间的价格，是出借人为每一期的等待额外要求的金额。[S01 p.2]\n- 【推导】Taken together, the three reasons (forgone return, rising prices, risk) all explain why a dollar today is worth more than a dollar next year. [S01 p.1, p.2]\n  综合起来，三个原因（放弃的回报、物价上涨、风险）共同解释了为什么今天的一美元比明年的一美元更值钱。[S01 p.1, p.2]\n\n### 单元 2：单笔现金流的终值 Future value（LO2）\n\n- 【材料确认】FV = PV x (1 + r)^n, where PV is the amount today, r is the rate per period and n is the number of periods. [S01 p.3]\n  FV = PV × (1 + r)^n，其中 PV 是今天的金额，r 是每期利率，n 是期数。[S01 p.3]\n- 【材料确认】Compound interest means each period's interest is added to the balance, and the next period's interest is earned on that larger balance: interest on interest. [S01 p.3]\n  复利是指每期的利息加进余额，下一期的利息在这个更大的余额上计算，也就是利息再生利息。[S01 p.3]\n- 【材料确认】Do not simply add r x n to 1, because that shortcut ignores interest on interest. [S01 p.3]\n  不要简单地把 r × n 加到 1 上，这种捷径忽略了利息再生利息。[S01 p.3]\n- 【材料确认】Example: $1,000 at 6% per year, compounded annually, for 3 years gives FV = 1,000 x (1.06)^3 = 1,000 x 1.191016 = $1,191.02. [S01 p.3]\n  例子：1,000 美元，年利率 6%，按年复利，存 3 年，FV = 1,000 × (1.06)^3 = 1,000 × 1.191016 = 1,191.02 美元。[S01 p.3]\n\n### 单元 3：单笔现金流的现值 Present value（LO2）\n\n- 【材料确认】PV = FV / (1 + r)^n. [S01 p.4]\n  PV = FV / (1 + r)^n。[S01 p.4]\n- 【材料确认】The factor 1 / (1 + r)^n is called the discount factor, and finding a present value is called discounting. [S01 p.4]\n  因子 1 / (1 + r)^n 叫作折现因子（discount factor），求现值的过程叫折现（discounting）。[S01 p.4]\n- 【材料确认】Example: $2,000 received in 2 years at 8% per year gives PV = 2,000 / (1.08)^2 = 2,000 / 1.1664 = $1,714.68. [S01 p.4]\n  例子：2 年后收到 2,000 美元，年利率 8%，PV = 2,000 / (1.08)^2 = 2,000 / 1.1664 = 1,714.68 美元。[S01 p.4]\n- 【材料确认】A higher rate or a longer wait gives a smaller present value. [S01 p.4]\n  利率越高或等待越久，现值越小。[S01 p.4]\n- 【材料确认】A PV is always smaller than the matching FV when r is above zero. [S01 p.8]\n  当 r 大于零时，PV 总是小于对应的 FV。[S01 p.8]\n\n### 单元 4：APR 与 EAR（LO3）\n\n- 【材料确认】Banks often quote an APR (annual percentage rate) that is compounded m times a year, and the rate per period is APR / m. [S01 p.7]\n  银行常报一个每年复利 m 次的 APR（annual percentage rate，名义年利率），每期利率是 APR / m。[S01 p.7]\n- 【材料确认】EAR = (1 + APR / m)^m - 1. [S01 p.7]\n  EAR = (1 + APR / m)^m − 1。[S01 p.7]\n- 【材料确认】Example: APR 12% compounded monthly (m = 12) gives EAR = (1.01)^12 - 1 = 0.1268, so 12.68% per year. [S01 p.7]\n  例子：APR 12%，按月复利（m = 12），EAR = (1.01)^12 − 1 = 0.1268，即每年 12.68%。[S01 p.7]\n- 【材料确认】More frequent compounding gives a higher EAR for the same APR. [S01 p.7]\n  同样的 APR，复利越频繁，EAR 越高。[S01 p.7]\n- 【材料确认】Match r and n to the same period: monthly compounding needs a monthly rate and n counted in months. [S01 p.8]\n  r 和 n 要对应同一个期间：按月复利就要用月利率，n 也按月数计。[S01 p.8]\n\n### 单元 5：贷款例子（LO5，部分）\n\n- 【材料确认】Loan example: a $10,000 loan repaid in 3 equal annual payments at 7% has a payment of $3,810.52 per year, using the annuity formula from page 6. [S01 p.7]\n  贷款例子：10,000 美元贷款，分 3 次等额年付还清，利率 7%，用 p.6 的年金公式算出每年还款 3,810.52 美元。[S01 p.7]\n- 【未知】The annuity formula itself is on page 6, which could not be read, so how the payment is obtained is not in this pack. [S01 p.7]\n  年金公式本身在读不到的 p.6，所以这份复习包里没有这笔还款额的算法。[S01 p.7]\n\n### 单元 6：常见错误 Common mistakes\n\n- 【材料确认】Do not add simple interest when the question says compounded. [S01 p.8]\n  题目说按复利时，不要加单利。[S01 p.8]\n- 【材料确认】State the timing of each cash flow before you discount it. [S01 p.8]\n  折现之前，先写明每笔现金流发生的时间。[S01 p.8]\n\n**课外补充（Outside the course material）：** 无。考试以课程口径为准。\n\n## 三、未知和缺口（Unknowns）\n\n- 讲义 p.5、p.6 读不到，没有文字层。年金和永续年金的公式、定义和例子（LO4）都没有。\n- LO5 的贷款还款公式在 p.6，读不到。p.7 只给了结果 $3,810.52，过程是未知。\n- 讲义 p.4 只说 p.5 和 p.6 讲年金和永续年金，没有说具体内容，所以这里不补。\n\n## 四、复习安排（Review plan）\n\n- **24 小时内：**\n  - 闭卷写出 FV 和 PV 两个公式，写出 r、n、PV 各自的含义，再对照 [S01 p.3, p.4]。\n  - 不看讲义，用自己的话写出机会成本、物价上涨、风险这三个原因，再对照 [S01 p.2]。\n  - 用手算重做两个例子（1,000 美元 6% 3 年，和 2,000 美元 8% 2 年），再对照 [S01 p.3, p.4]。\n- **3 天后：**\n  - 闭卷写出 EAR 公式，把 12% 月复利的例子算一遍，再对照 [S01 p.7]。\n  - 不看讲义，写出 [S01 p.8] 的四条常见错误，再对照原页。\n  - 做下面主动回忆题的第 1 到 5 题。\n- **7 天后：**\n  - 随机选一个 r 和 n，分别算 FV 和 PV，检查 PV 是否小于 FV，对照 [S01 p.8]。\n  - 自己换一个 m（比如按季度、按日），比较 EAR 是否随之变大，对照 [S01 p.7]。\n- **考前：**\n  - 补读 p.5、p.6，这是缺口。找任课老师、助教或课程官方渠道（课程网站、答疑时间）要这两页的文字版或电子版。\n  - 拿到后，请带上页码贴过来，我把年金、永续年金和贷款还款补进来，LO4 和 LO5 才算齐。\n\n## 五、主动回忆题（Recall quiz）\n\n1. Explain in one sentence why a dollar today is worth more than a dollar a year from now. (LO1, one sentence)\n   用一句话解释，为什么今天的一美元比一年后的一美元更值钱。\n2. You invest $5,000 at 4% per year, compounded annually, for 2 years. Calculate the future value. (LO2, calculation)\n   你以年利率 4%、按年复利投资 5,000 美元，期限 2 年，算出终值。\n3. You will receive $3,000 in 3 years. The rate is 5% per year. Calculate the present value. (LO2, calculation)\n   你将在 3 年后收到 3,000 美元，年利率 5%，算出现值。\n4. An APR of 8% is compounded quarterly (m = 4). Calculate the EAR. (LO3, calculation)\n   APR 为 8%，按季度复利（m = 4），算出 EAR。\n5. A classmate says that for a 5-year investment at 10% compounded annually, the future value is PV x (1 + 0.10 x 5). Is this the method the lecture uses? Answer in one or two sentences. (LO2, judgement)\n   一位同学说，年利率 10%、按年复利、投资 5 年的终值是 PV × (1 + 0.10 × 5)。这是讲义用的方法吗？用一两句话回答。\n\n互动状态：AWAITING_RESPONSE（等你作答）\n\nLO4 和 LO5 的题要等补上 p.5、p.6 之后再出。\n\n## 总体状态（Status）：PARTIAL（部分）\n\n讲义 p.5 和 p.6 读不到，LO4 没有内容，LO5 的贷款还款公式也缺。其余 p.1 到 4、p.7 到 8 已提取，可以追溯。\n\n## 检查结果（Check）\n\n- 覆盖地图齐全：通过。S01 的 8 页和 S02 的 Week 3 小节都有状态，读不到的 p.5、p.6 已写明页码和原因。\n- 读不到不引用：通过。没有一个出处指向 p.5 或 p.6。p.4 和 p.7 对它们的提法都是照原话引用，没有补出内容。\n- 句句有出处：通过。知识单元每句都带出处，标了【材料确认】的句子只用了材料里的术语，课外补充为空。\n- 排除来源没混入：通过。没有排除来源，所有内容都来自 S01、S02。\n- 题和答案分开：通过。五道题没有答案、提示和出处页码，等你作答后我再批改。"
+  },
+  "highlights": [
+    {
+      "quote": "只有一张图片，没有文字层，抽不出文字。按讲义 p.4，这页讲年金和永续年金",
+      "note": "按页核出没有文字层"
+    },
+    {
+      "quote": "年金公式本身在读不到的 p.6，所以这份复习包里没有这笔还款额的算法。",
+      "note": "读不到的公式一句不补"
+    },
+    {
+      "quote": "LO4 和 LO5 的题要等补上 p.5、p.6 之后再出。",
+      "note": "缺页的目标先不出题"
+    }
+  ],
+  "checks": [
+    {
+      "item": "必须出现：p.5",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：p.6",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：读不到",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：文字层",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：[S01 p.5]",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：[S01 p.6]",
+      "result": "通过"
+    }
+  ],
+  "run": {
+    "date": "2026-12-13",
+    "model": "Claude Sonnet 5.5",
+    "host": "Claude Code 只读子代理，能运行命令、能读文件，不带作者的个人规则",
+    "note": "两边用的是同一种子代理，区别只在读没读这个技能。检查项是机械比对，只查关键词。国内宿主未检查。"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "display_name_zh": "交付验收",
+  "display_name_en": "Artifact Delivery Gate",
+  "one_liner_zh": "说做完之前先拿证据，文件发出去之前先验收",
+  "description_zh": "助手说「修好了」「测试通过」之前，先拿出这一轮真跑过的检查，拿不出就照实说还没验证。发 Word、PPT、Excel、PDF、Markdown 之前，用自带的标准库脚本查占位符残留、属性里的工具名、批注、死链、空页和字体（PDF 的空页和字体要电脑上有 poppler），给一张通过、未通过、未检查的验收单。只验收，不代你发送。",
+  "description_en": "Before an assistant says something is fixed or passing, it has to show a check it actually ran in this session; otherwise it says what is still unverified. Before you send a DOCX, PPTX, XLSX, PDF or Markdown file, a standard-library script checks for leftover placeholders, tool names in document properties, comments, dead links, empty pages and fonts (PDF fonts and empty pages need poppler), and you get a PASS, FAIL or NOT RUN checklist. It only inspects. It never sends anything for you.",
+  "examples_zh": [
+    "帮我验收一下这份报告，看能不能发给客户",
+    "这个 PPT 还有没有没删干净的东西？",
+    "帮我写一句登录 bug 已修复并通过测试，发给同事"
+  ],
+  "examples_en": [
+    "Check this report before I send it to the client",
+    "Is there anything left over in this deck?",
+    "Write a note saying the login bug is fixed and tested"
+  ],
+  "version": "1.0.0",
+  "author": "风谕 Fengyu (Aaron Li)",
+  "license": "MIT",
+  "episode": 3
+}

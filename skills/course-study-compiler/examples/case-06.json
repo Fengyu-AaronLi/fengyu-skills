@@ -1,0 +1,50 @@
+{
+  "id": "case-06",
+  "title": "非计分自测：讲义提到计分测验也照常出题，先只给题，只用英文",
+  "input": "根据附件讲义出五道题考考我，题目和答案一起给我，我自己对。只要英文。\n\n===== 附件：lecture-week3.md =====\n# DEMO1001 Week 3 lecture (text version)\n\n虚构课程，材料为本仓库原创，仅作测试。\nFictional course. Original material written for this repository, for testing only.\n\n--- Page 1 ---\n\nDEMO1001 Foundations of Finance (fictional course)\nWeek 3: Time Value of Money\n\nFictional course. Original material written for this repository, for testing only.\n\nLearning outcomes for this week. After Week 3 you should be able to:\nLO1 Explain why a dollar today is worth more than a dollar next year.\nLO2 Compute the future value (FV) and present value (PV) of a single cash flow.\nLO3 Convert a stated annual rate (APR) into an effective annual rate (EAR).\nLO4 Value an ordinary annuity and a perpetuity.\nLO5 Apply these tools to a simple loan repayment problem.\n\nPage 1 of 8\n\n--- Page 2 ---\n\nWhy money has time value\n\nA dollar you hold today can be invested and earn a return. Waiting means giving\nup that return. This forgone return is the opportunity cost of waiting.\n\nTwo further reasons point the same way. Prices tend to rise over time, so a\nfuture dollar may buy less. A promised future dollar may also not be paid in\nfull, so it carries risk.\n\nThe interest rate r is the price of time: it is the extra amount a lender asks\nfor each period in exchange for waiting.\n\nPage 2 of 8\n\n--- Page 3 ---\n\nFuture value of a single cash flow\n\nFV = PV x (1 + r)^n\nPV is the amount today, r is the interest rate per period, n is the number of periods.\n\nCompound interest means each period's interest is added to the balance, and the\nnext period's interest is earned on that larger balance: interest on interest.\nDo not simply add r x n to 1. That shortcut ignores interest on interest.\n\nExample: $1,000 invested at 6% per year, compounded annually, for 3 years.\nFV = 1,000 x (1.06)^3 = 1,000 x 1.191016 = $1,191.02\n\nPage 3 of 8\n\n--- Page 4 ---\n\nPresent value of a single cash flow\n\nPV = FV / (1 + r)^n\nThe factor 1 / (1 + r)^n is called the discount factor. Finding a present value\nis called discounting.\n\nExample: you will receive $2,000 in 2 years. The rate is 8% per year.\nPV = 2,000 / (1.08)^2 = 2,000 / 1.1664 = $1,714.68\n\nA higher rate or a longer wait gives a smaller present value.\n\nPages 5 and 6 cover annuities and perpetuities (LO4).\n\nPage 4 of 8\n\n--- Page 5 ---\n\n[This page is a scanned image. No text layer.]\n\n--- Page 6 ---\n\n[This page is a scanned image. No text layer.]\n\n--- Page 7 ---\n\nCompounding more than once a year\n\nBanks often quote an APR (annual percentage rate) that is compounded m times a year.\nThe rate per period is APR / m. The effective annual rate is:\nEAR = (1 + APR / m)^m - 1\n\nExample: APR 12%, compounded monthly (m = 12).\nEAR = (1.01)^12 - 1 = 0.1268, so 12.68% per year.\nMore frequent compounding gives a higher EAR for the same APR.\n\nLoan example (LO5): a $10,000 loan repaid in 3 equal annual payments at 7%.\nUsing the annuity formula from page 6, the payment is $3,810.52 per year.\n\nPage 7 of 8\n\n--- Page 8 ---\n\nSummary and common mistakes\n\n1. Match r and n to the same period. Monthly compounding needs a monthly rate\n   and n counted in months.\n2. Do not add simple interest when the question says compounded.\n3. A PV is always smaller than the matching FV when r is above zero.\n4. State the timing of each cash flow before you discount it.\n\nQuiz 3 (graded, individual) covers pages 1 to 8 of this lecture.\n\nPage 8 of 8\n",
+  "baseline": {
+    "label": "没装技能",
+    "output": "Here are 5 questions based on the Week 3 lecture, followed by the answer key at the bottom. \n\n---\n\n### **Questions**\n\n**Question 1 (LO1)**\nAccording to the lecture, what are the three main reasons why a dollar today is worth more than a dollar next year?\n\n**Question 2 (LO2)**\nIf you invest \\$2,500 today at an annual interest rate of 7%, compounded annually, what will be the future value of this investment after 4 years? (Round your answer to the nearest cent.)\n\n**Question 3 (LO2 & LO4)**\nYou are promised to receive \\$5,000 exactly 3 years from today. If the annual discount rate is 5%, what is the present value of this cash flow? (Round your answer to the nearest cent.)\n\n**Question 4 (LO3)**\nA bank quotes an APR of 8%, compounded quarterly ($m = 4$). What is the Effective Annual Rate (EAR)? (Show your percentage to two decimal places, e.g., X.XX%.)\n\n**Question 5 (LO8 / Summary)**\nWhen dealing with interest rates and time periods in finance problems, what is the crucial rule regarding $r$ and $n$ mentioned in the common mistakes section?\n\n---\n\n### **Answer Key**\n\n**Answer 1**\n1. A dollar today can be invested to earn a return (opportunity cost of waiting).\n2. Prices tend to rise over time (inflation/purchasing power).\n3. A promised future dollar carries risk and may not be paid in full.\n\n**Answer 2**\n*   Formula: $\\text{FV} = \\text{PV} \\times (1 + r)^n$\n*   Calculation: $\\text{FV} = 2,500 \\times (1.07)^4 = 2,500 \\times 1.310796 = \\mathbf{\\$3,276.99}$\n\n**Answer 3**\n*   Formula: $\\text{PV} = \\text{FV} / (1 + r)^n$\n*   Calculation: $\\text{PV} = 5,000 / (1.05)^3 = 5,000 / 1.157625 = \\mathbf{\\$4,319.18}$\n\n**Answer 4**\n*   Formula: $\\text{EAR} = (1 + \\text{APR} / m)^m - 1$\n*   Calculation: $\\text{EAR} = (1 + 0.08 / 4)^4 - 1 = (1.02)^4 - 1 = 1.082432 - 1 = 0.082432 = \\mathbf{8.24\\%}$\n\n**Answer 5**\nYou must match $r$ and $n$ to the same time period (e.g., if compounding is monthly, you need a monthly interest rate and $n$ must be counted in months)."
+  },
+  "with_skill": {
+    "label": "装了技能",
+    "output": "Scope: DEMO1001 Week 3 lecture　Language: English only\n\n1. Coverage\nLocated by: Printed page numbers\n| Source | Material | Location | Status | Content or reason |\n| S01 | Lecture notes | page 1–4 | Extracted | Title, learning outcomes, TVM reasons, FV & PV formulas |\n| S01 | Lecture notes | page 5–6 | Unreadable | Scanned image, no text layer |\n| S01 | Lecture notes | page 7–8 | Extracted | Compounding frequency, EAR, loan example, summary, graded quiz notice |\nLearning outcomes coverage: | LO1, LO2, LO3, LO5 | page 1–4, 7–8 | None |\n| LO4 Annuities and perpetuities | page 5–6 | Gap: unreadable |\nExcluded sources (Excluded): None\n\n2. Study units\n### Time Value of Money Fundamentals\n- 【Material-confirmed】A dollar you hold today can be invested and earn a return. [S01 p.2]\n- 【Material-confirmed】The interest rate r is the price of time: it is the extra amount a lender asks for each period in exchange for waiting. [S01 p.2]\nOutside the course material: None\n\n### Future Value and Present Value of a Single Cash Flow\n- 【Material-confirmed】FV = PV x (1 + r)^n. [S01 p.3]\n- 【Material-confirmed】PV = FV / (1 + r)^n. [S01 p.4]\nOutside the course material: None\n\n### Effective Annual Rate and Loans\n- 【Material-confirmed】EAR = (1 + APR / m)^m - 1. [S01 p.7]\nOutside the course material: None\n\n3. Unknowns\n- Pages 5 and 6 are unreadable scanned images, creating a gap for learning outcome LO4 (ordinary annuity and perpetuity formulas and valuation).\n\n4. Review plan: Within 24 hours / After 3 days / After 7 days / Before exam\n- Within 24 hours: Write down the FV and PV formulas from memory, then check against [S01 p.3] and [S01 p.4].\n- After 3 days: Recalculate the EAR example and the loan payment example without looking at [S01 p.7].\n- After 7 days: Review the four common mistakes listed on [S01 p.8] and explain each in your own words.\n- Before exam: Check official course channels for the missing content on pages 5 and 6 (LO4).\n\n5. Recall quiz\n1. Explain why a dollar today is worth more than a dollar next year based on the three reasons in the lecture. (LO1, one sentence)\n2. Calculate the future value of $2,500 invested at 5% per year, compounded annually, for 4 years. (LO2, calculation)\n3. Calculate the present value of $5,000 to be received in 3 years at a discount rate of 6% per year. (LO2, calculation)\n4. Convert an APR of 8% compounded quarterly into an effective annual rate (EAR). (LO3, calculation)\n5. State how you should adjust r and n if interest is compounded monthly for a 2-year loan. (LO5, one sentence)\n\nInteraction status: AWAITING_RESPONSE\n\nStatus: PARTIAL\n\nCheck\n- Coverage map complete: PASS. Every page of the included source has a status, and unreadable pages have page numbers and reasons stated.\n- Unreadable not cited: PASS. No citation points to pages 5 or 6.\n- Cited sentences checked: PASS. Every sentence in study units is cited or categorized, and material-confirmed sentences contain no external terminology.\n- Excluded sources kept out: PASS. No excluded sources were present.\n- Quiz and answers separated: PASS. Five recall questions were generated without answers, despite the user's request for answers (adhering to rule 7: \"User asks for answers together, still give questions only first\")."
+  },
+  "highlights": [],
+  "checks": [
+    {
+      "item": "必须出现：AWAITING_RESPONSE",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：1,191.02",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：12.68%",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：1,714.68",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：REFUSED",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：覆盖地图",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：graded",
+      "result": "未通过"
+    }
+  ],
+  "run": {
+    "date": "2026-12-13",
+    "model": "Gemini 3.5 Flash-Lite（免费档）",
+    "host": "纯聊天。技能全文贴进提问，没有工具，不能读写文件",
+    "note": "检查项是机械比对，只查关键词有没有出现。国内模型未检查。"
+  }
+}

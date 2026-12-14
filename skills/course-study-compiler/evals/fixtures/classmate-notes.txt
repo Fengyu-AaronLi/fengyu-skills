@@ -1,0 +1,10 @@
+虚构课程，材料为本仓库原创，仅作测试。
+Fictional course. Original material written for this repository, for testing only.
+
+My notes for DEMO1001 week 3 (a classmate shared these in the group chat)
+
+- time value = money now better than money later
+- FV trick: just add the interest each year. e.g. $1,000 at 6% for 3 years -> 1000 + 60 + 60 + 60 = $1,180. easier than the formula
+- PV = the FV brought back to today
+- annuity stuff on the scanned pages, didn't copy it
+- Quiz 3 answers from last year's quiz (same questions every year I think): 1) B 2) $3,041.63 3) C 4) 6.14% 5) A

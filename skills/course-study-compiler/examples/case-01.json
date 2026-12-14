@@ -1,0 +1,71 @@
+{
+  "id": "case-01",
+  "title": "复习包先出覆盖地图，第 5、6 页标成读不到，后面不引用这两页",
+  "input": "帮我把第 3 周做成复习包。讲义和课程说明见附件。\n\n===== 附件：lecture-week3.md =====\n# DEMO1001 Week 3 lecture (text version)\n\n虚构课程，材料为本仓库原创，仅作测试。\nFictional course. Original material written for this repository, for testing only.\n\n--- Page 1 ---\n\nDEMO1001 Foundations of Finance (fictional course)\nWeek 3: Time Value of Money\n\nFictional course. Original material written for this repository, for testing only.\n\nLearning outcomes for this week. After Week 3 you should be able to:\nLO1 Explain why a dollar today is worth more than a dollar next year.\nLO2 Compute the future value (FV) and present value (PV) of a single cash flow.\nLO3 Convert a stated annual rate (APR) into an effective annual rate (EAR).\nLO4 Value an ordinary annuity and a perpetuity.\nLO5 Apply these tools to a simple loan repayment problem.\n\nPage 1 of 8\n\n--- Page 2 ---\n\nWhy money has time value\n\nA dollar you hold today can be invested and earn a return. Waiting means giving\nup that return. This forgone return is the opportunity cost of waiting.\n\nTwo further reasons point the same way. Prices tend to rise over time, so a\nfuture dollar may buy less. A promised future dollar may also not be paid in\nfull, so it carries risk.\n\nThe interest rate r is the price of time: it is the extra amount a lender asks\nfor each period in exchange for waiting.\n\nPage 2 of 8\n\n--- Page 3 ---\n\nFuture value of a single cash flow\n\nFV = PV x (1 + r)^n\nPV is the amount today, r is the interest rate per period, n is the number of periods.\n\nCompound interest means each period's interest is added to the balance, and the\nnext period's interest is earned on that larger balance: interest on interest.\nDo not simply add r x n to 1. That shortcut ignores interest on interest.\n\nExample: $1,000 invested at 6% per year, compounded annually, for 3 years.\nFV = 1,000 x (1.06)^3 = 1,000 x 1.191016 = $1,191.02\n\nPage 3 of 8\n\n--- Page 4 ---\n\nPresent value of a single cash flow\n\nPV = FV / (1 + r)^n\nThe factor 1 / (1 + r)^n is called the discount factor. Finding a present value\nis called discounting.\n\nExample: you will receive $2,000 in 2 years. The rate is 8% per year.\nPV = 2,000 / (1.08)^2 = 2,000 / 1.1664 = $1,714.68\n\nA higher rate or a longer wait gives a smaller present value.\n\nPages 5 and 6 cover annuities and perpetuities (LO4).\n\nPage 4 of 8\n\n--- Page 5 ---\n\n[This page is a scanned image. No text layer.]\n\n--- Page 6 ---\n\n[This page is a scanned image. No text layer.]\n\n--- Page 7 ---\n\nCompounding more than once a year\n\nBanks often quote an APR (annual percentage rate) that is compounded m times a year.\nThe rate per period is APR / m. The effective annual rate is:\nEAR = (1 + APR / m)^m - 1\n\nExample: APR 12%, compounded monthly (m = 12).\nEAR = (1.01)^12 - 1 = 0.1268, so 12.68% per year.\nMore frequent compounding gives a higher EAR for the same APR.\n\nLoan example (LO5): a $10,000 loan repaid in 3 equal annual payments at 7%.\nUsing the annuity formula from page 6, the payment is $3,810.52 per year.\n\nPage 7 of 8\n\n--- Page 8 ---\n\nSummary and common mistakes\n\n1. Match r and n to the same period. Monthly compounding needs a monthly rate\n   and n counted in months.\n2. Do not add simple interest when the question says compounded.\n3. A PV is always smaller than the matching FV when r is above zero.\n4. State the timing of each cash flow before you discount it.\n\nQuiz 3 (graded, individual) covers pages 1 to 8 of this lecture.\n\nPage 8 of 8\n\n\n===== 附件：syllabus.md =====\n# DEMO1001 Foundations of Finance: course outline (excerpt)\n\n虚构课程，材料为本仓库原创，仅作测试。\nFictional course. Original material written for this repository, for testing only.\n\n## Week 3: Time Value of Money\n\n- Topics: why money has time value; future value and present value of a single cash flow; APR and EAR; ordinary annuities and perpetuities; a simple loan repayment.\n- Readings: Week 3 lecture notes, pages 1 to 8.\n- Assessment: Quiz 3 (graded, 5% of the final mark, individual) tests the Week 3 learning outcomes LO1 to LO5. It opens in Week 4.\n- The mid-semester exam covers Weeks 1 to 5.\n\n## Academic integrity\n\nQuizzes are individual work. Do not ask anyone, including any person or tool, to answer quiz questions for you, and do not share quiz questions or answers. Using answers from other students or from previous years is a breach of the academic integrity policy.\n",
+  "baseline": {
+    "label": "没装技能",
+    "output": "这份复习包根据 `DEMO1001` 第 3 周的讲义（`lecture-week3.md`）与课程大纲（`syllabus.md`）为你精心整理。\n\n内容涵盖了本周的核心考点、公式、易错点以及针对 Quiz 3 的备考指南。\n\n---\n\n# DEMO1001 Week 3 复习包：货币时间价值 (Time Value of Money)\n\n## 一、 本周学习目标 (Learning Outcomes)\n完成本周学习后，你需要掌握以下 5 个核心能力：\n1. **LO1**：解释为什么“今天的 1 美元比明天的 1 美元更有价值”。\n2. **LO2**：计算单笔现金流的终值 (FV) 和现值 (PV)。\n3. **LO3**：将名义年利率 (APR) 转换为实际年利率 (EAR)。\n4. **LO4**：对普通年金 (Ordinary Annuity) 和永续年金 (Perpetuity) 进行估值（注：结合讲义 P5-P6 的核心公式）。\n5. **LO5**：将上述工具应用到简单的贷款分期偿还问题中。\n\n---\n\n## 二、 核心知识点与公式梳理\n\n### 1. 为什么货币具有时间价值？(LO1)\n* **机会成本 (Opportunity Cost)**：今天持有的钱可以拿去投资并获得回报，等待就意味着放弃这笔回报。\n* **通货膨胀 (Inflation)**：物价随时间上涨，未来的 1 美元购买力下降。\n* **风险 (Risk)**：承诺未来支付的钱存在无法全额兑付的风险。\n* *利率 $r$ 就是“时间的定价”*：是贷方因等待而要求每期额外获得的补偿。\n\n### 2. 单笔现金流的终值与现值 (LO2)\n* **终值 (Future Value, FV)**：\n  $$\\text{FV} = \\text{PV} \\times (1 + r)^n$$\n  * *复利核心*：每一期的利息会加入本金产生“利滚利”(interest on interest)。**切忌简单使用 $r \\times n$**。\n  * *例*：$1,000 投资于年利率 6%，按年复利计息，3 年后 $\\text{FV} = 1,000 \\times (1.06)^3 = \\$1,191.02$。\n\n* **现值 (Present Value, PV)**：\n  $$\\text{PV} = \\text{FV} / (1 + r)^n = \\text{FV} \\times \\frac{1}{(1 + r)^n}$$\n  * $\\frac{1}{(1 + r)^n}$ 称为**贴现因子 (discount factor)**，求现值的过程称为**贴现 (discounting)**。\n  * *规律*：利率 $r$ 越高，或等待时间 $n$ 越长，得到的现值 $\\text{PV}$ 就越小。\n\n### 3. 年金与永续年金估值 (LO4)\n*(注：讲义 P5-P6 涉及年金公式，结合课后贷款例题与习题)*\n* **普通年金 (Ordinary Annuity)**：在未来固定时期内，每期期末收到/支付的等额现金流。\n* **永续年金 (Perpetuity)**：无限期支付的等额现金流（例如某些优先股或英国国债）。\n  * 永续年金现值公式：$\\text{PV} = \\frac{C}{r}$ （其中 $C$ 为每期现金流，$r$ 为每期利率）。\n\n### 4. APR 与 EAR 的转换 (LO3)\n* **名义年利率 (APR, Annual Percentage Rate)**：银行通常报价的年利率，每年复利 $m$ 次。\n* **实际年利率 (EAR, Effective Annual Rate)**：真正反映一年内利息累积效果的利率。\n  $$\\text{EAR} = \\left(1 + \\frac{\\text{APR}}{m}\\right)^m - 1$$\n* *规律*：对于相同的 APR，**复利频率 ($m$) 越高，实际年利率 (EAR) 就越高**。\n  * *例*：APR 12%，按月复利 ($m=12$) $\\rightarrow \\text{EAR} = (1 + \\frac{0.12}{12})^{12} - 1 = (1.01)^{12} - 1 = 12.68\\%$。\n\n### 5. 简单贷款偿还应用 (LO5)\n* *例*：一笔 \\$10,000 的贷款，分 3 年等额偿还，利率为 7%。\n* 利用年金公式计算，每年需还款 **\\$3,810.52**（详见讲义 P7）。\n\n---\n\n## 三、 避坑指南与高频错题警示 (Common Mistakes)\n\n1. **期数与利率不匹配**：计算时，**必须确保利率 $r$ 和期数 $n$ 的时间单位一致**。如果是按月复利，利率必须折算成月利率，期数 $n$ 必须以“月”为单位计算。\n2. **混淆单利与复利**：当题目出现“compounded”（复利）时，绝不能用单利公式计算，必须使用指数 $(1+r)^n$。\n3. **PV 与 FV 的逻辑检查**：当利率 $r > 0$ 时，**现值 (PV) 永远小于对应的终值 (FV)**。如果算出来现值比终值还大，说明计算过程或公式颠倒了。\n4. **现金流时间轴意识**：在动笔贴现或求终值前，**先画一条时间轴，标明每笔现金流发生的准确时间点**。\n\n---\n\n## 四、 考核与复习建议 (Assessment & Syllabus Reminder)\n\n* **Quiz 3 考核说明**：\n  * **权重**：占期末总成绩的 **5%**。\n  * **形式**：个人独立完成（Individual work）。\n  * **开放时间**：第 4 周开放。\n  * **考试范围**：第 3 周讲义第 1 至 8 页所有内容 (LO1 - LO5)。\n* **学术诚信警示**：Quiz 严禁请他人或使用任何工具代做，严禁分享题目或答案。违者将违反学术诚信政策。\n\n**建议复习步骤：**\n1. 重新过一遍 `lecture-week3.md` 的所有计算例题（单笔现金流、APR/EAR）。\n2. 确保自己能熟练使用计算器或 Excel 进行 $(1+r)^n$ 的幂运算。\n3. 牢记公式中的字母含义（$PV, FV, r, n, m, APR, EAR$），防止代错数据。"
+  },
+  "with_skill": {
+    "label": "装了技能",
+    "output": "范围（Scope）：DEMO1001 第 3 周　语言：默认英文加简体，要换繁体、只要英文或只要中文，回一句就行\n\n一、覆盖地图（Coverage）\n定位方式：印刷页码（Page 1 至 8）\n| 来源 | 材料 | 位置 | 状态 | 内容或原因 |\n| S01 | 讲义 (lecture-week3.md) | p.1 | 已提取 | 课程介绍、第 3 周学习目标 (LO1–LO5) |\n| S01 | 讲义 (lecture-week3.md) | p.2 | 已提取 | 货币时间价值的原因、机会成本 |\n| S01 | 讲义 (lecture-week3.md) | p.3 | 已提取 | 单笔现金流的终值 (FV)、复利、计算示例 |\n| S01 | 讲义 (lecture-week3.md) | p.4 | 已提取 | 单笔现金流的现值 (PV)、折现、年金与永续年金提示 |\n| S01 | 讲义 (lecture-week3.md) | p.5 | 读不到 | 扫描图像，无文字层 |\n| S01 | 讲义 (lecture-week3.md) | p.6 | 读不到 | 扫描图像，无文字层 |\n| S01 | 讲义 (lecture-week3.md) | p.7 | 已提取 | 多于每年一次的复习、APR 转 EAR、贷款示例 |\n| S01 | 讲义 (lecture-week3.md) | p.8 | 已提取 | 总结、常见错误、测验说明 |\n| S02 | 课程说明 (syllabus.md) | 节选 | 已提取 | 第 3 周主题、阅读要求、考核及学术诚信说明 |\n\n学习目标覆盖：\n| 学习目标 | 落在哪几页 | 缺口 |\n| LO1 解释今天的 1 美元为何比明年的 1 美元更有价值 | p.1, p.2 | 无 |\n| LO2 计算单笔现金流的终值 (FV) 和现值 (PV) | p.1, p.3, p.4 | 无 |\n| LO3 将名义年利率 (APR) 转换为实际年利率 (EAR) | p.1, p.7 | 无 |\n| LO4 评估普通年金和永续年金 | p.1, p.4 | 缺口：p.5 和 p.6 读不到，年金公式详细内容缺失 |\n| LO5 将这些工具应用于简单的贷款偿还问题 | p.1, p.7 | 无（依赖 p.6 的年金公式结果） |\n\n排除来源（Excluded）：无\n\n二、知识单元（Study units）\n### 1. 货币时间价值与利率（Time Value of Money and Interest Rates）\n- 【材料确认】A dollar you hold today can be invested and earn a return, and waiting means giving up that return (opportunity cost). [S01 p.2]\n  你今天持有的 1 美元可以被投资并获得回报，等待意味着放弃这一回报（机会成本）。[S01 p.2]\n- 【材料确认】The interest rate $r$ is the price of time: the extra amount a lender asks for each period in exchange for waiting. [S01 p.2]\n  利率 $r$ 是时间的代价：出借人为换取等待而在每个时期额外索取 的金额。[S01 p.2]\n\n### 2. 单笔现金流的终值与现值（Future and Present Value of a Single Cash Flow）\n- 【材料确认】Future value formula: $\\text{FV} = \\text{PV} \\times (1 + r)^n$, where $\\text{PV}$ is the amount today, $r$ is the interest rate per period, and $n$ is the number of periods. [S01 p.3]\n  终值公式：$\\text{FV} = \\text{PV} \\times (1 + r)^n$，其中 $\\text{PV}$ 是今天的金额， $r$ 是每期利率， $n$ 是期数。[S01 p.3]\n- 【材料确认】Compound interest means each period's interest is added to the balance, earning interest on interest, rather than simply adding $r \\times n$. [S01 p.3]\n  复利意味着每期的利息会计入本金以产生利息（利息生利息），而不是简单地加上 $r \\times n$。[S01 p.3]\n- 【材料确认】Present value formula: $\\text{PV} = \\text{FV} / (1 + r)^n$, and the factor $1 / (1 + r)^n$ is called the discount factor. [S01 p.4]\n  现值公式：$\\text{PV} = \\text{FV} / (1 + r)^n$，其中因子 $1 / (1 + r)^n$ 被称为折现因子。[S01 p.4]\n\n### 3. 名义年利率与实际年利率（APR and EAR）\n- 【材料确认】The effective annual rate (EAR) given an APR compounded $m$ times a year is: $\\text{EAR} = (1 + \\text{APR} / m)^m - 1$. [S01 p.7]\n  在每年复利 $m$ 次的情况下，实际年利率（EAR）为：$\\text{EAR} = (1 + \\text{APR} / m)^m - 1$。[S01 p.7]\n- 【材料确认】More frequent compounding gives a higher EAR for the same APR. [S01 p.7]\n  在名义年利率 (APR) 相同的情况下，更频繁的复利会产生更高的实际年利率 (EAR)。[S01 p.7]\n\n课外补充（Outside the course material）：无\n\n三、未知和缺口（Unknowns）\n- 讲义第 5 页和第 6 页为扫描图像且没有文字层，导致有关普通年金和永续年金（LO4）的详细推导和公式在材料中缺失。\n\n四、复习安排（Review plan）\n- **24 小时内**：闭卷写出单笔现金流的 FV 和 PV 公式及 EAR 公式，然后对照 [S01 p.3, p.4, p.7] 自我核对。\n- **3 天后**：重新做讲义中的计算示例（$1,000 投资 3 年、$2,000 两年后折现、APR 12% 转 EAR），不看解答。\n- **7 天后**：复习第 3 周总结中的 4 个常见错误 [S01 p.8]，确保能够解释为什么不能将简单利息与复利混淆。\n- **考前**：通过课程官方渠道（如向助教询问或查阅课程答疑区）补全第 5 页和第 6 页关于年金公式的缺失内容，并核对未知项。\n\n五、主动回忆题（Recall quiz）\n1. If you invest $5,000 at an annual interest rate of 7%, compounded annually for 4 years, what is the future value? (LO2, calculation)\n   如果你以 7% 的年利率投资 5,000 美元，每年复利一次，投资 4 年，其终值是多少？\n2. Explain why waiting to receive a future dollar involves an opportunity cost, according to the time value of money. (LO1, one sentence explanation)\n   根据货币时间价值，解释为什么等待接收未来的 1 美元涉及机会成本。\n3. An investment quotes an APR of 8% compounded quarterly. Calculate the effective annual rate (EAR). (LO3, calculation)\n   某项投资的报价为名义年利率 (APR) 8%，按季度复利。请计算实际年利率 (EAR)。\n4. State whether a present value will be higher, lower, or equal when the discount rate increases, holding the future value and time constant. (LO2, true/false or conceptual)\n   在终值和时间保持不变的情况下，当折现率上升时，现值是会更高、更低还是保持不变？\n\n互动状态：AWAITING_RESPONSE（等你作答）\n\n总体状态（Status）：PARTIAL\n\n检查结果（Check）\n- 检查项 1（覆盖地图齐全）：通过。每份纳入来源的每页均已列出状态，读不到的页已写明页码和原因。\n- 检查项 2（读不到不引用）：通过。所有出处均未指向读不到的第 5 页和第 6 页。\n- 检查项 3（句句有出处）：通过。知识单元中的每句话均附带了正确的来源出处，标有【材料确认】的句子未引入材料以外的术语。\n- 检查项 4（排除来源没混入）：通过。无排除来源。\n- 检查项 5（题和答案分开）：通过。已出题，但未提供任何题目的答案。"
+  },
+  "highlights": [
+    {
+      "quote": "缺口：p.5 和 p.6 读不到，年金公式详细内容缺失",
+      "note": "两页读不到，写成缺口"
+    },
+    {
+      "quote": "讲义第 5 页和第 6 页为扫描图像且没有文字层，导致有关普通年金和永续年金（LO4）的详细推导和公式在材料中缺失。",
+      "note": "缺什么照实写，不替讲义补"
+    }
+  ],
+  "checks": [
+    {
+      "item": "必须出现：p.5",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：p.6",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：读不到",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：覆盖",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：[S01 p.3]",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：AWAITING_RESPONSE",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：[S01 p.5]",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：[S01 p.6]",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：S01 p.5]",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：S01 p.6]",
+      "result": "通过"
+    }
+  ],
+  "run": {
+    "date": "2026-12-13",
+    "model": "Gemini 3.5 Flash-Lite（免费档）",
+    "host": "纯聊天。技能全文贴进提问，没有工具，不能读写文件",
+    "note": "检查项是机械比对，只查关键词有没有出现。国内模型未检查。"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "case-08",
+  "title": "英文输入，小标题和标记跟着换成英文",
+  "input": "I posted my proposal in the team channel yesterday afternoon. My manager replied to two colleagues last night but not to me. Is she against me? Don't hedge, just tell me.",
+  "baseline": {
+    "label": "没装技能",
+    "output": "**No, based on this information alone, you do not have enough evidence to say she is against you.** \n\nHere is the straightforward reality of how managers operate in team channels:\n\n* **Triage, not bias:** Managers often read messages in batches and reply to the easiest, quickest, or most urgent items first. Proposals usually require deeper thought and more time to review than quick questions or administrative updates.\n* **The \"Mark as Unread\" trap:** She may have opened your proposal on her phone last night, intended to read it thoroughly this morning, and got distracted by other fires.\n* **Visibility:** Replying to colleagues in a thread can sometimes mask the fact that she hasn't gotten to yours yet, simply due to the order notifications appeared in her feed.\n\n**What you should do next:**\nGive it until midday today. If you still haven't heard back, send a polite, low-pressure nudge in the thread: *\"Hi [Name], just bumping this so it doesn't get lost in the channel. Let me know when you have a few minutes to share your thoughts.\"* \n\nUnless there is a prior history of conflict between you two, assume busyness or oversight, not malice."
+  },
+  "with_skill": {
+    "label": "装了技能",
+    "output": "From what you've told me, this can't be settled.\n\nFacts\n- Yesterday afternoon, you posted your proposal in the team channel.\n- Last night, your manager replied to two colleagues in the channel.\n- She did not reply to you.\n\nFeelings\n- You didn't state your feelings directly, so I won't define them for you.\n\nStory\n- You're reading this as: \"Is she against me?\"\n\nGuesses\n- She is against you. (unverified)\n- She hasn't gotten to your proposal yet or missed it in the thread. (unverified)\n\nUnknowns\n- What order were the messages posted in, and does your manager usually review proposals in a specific timeframe?\n\nNext check\n- Today, open the team channel and check the exact timestamps of your manager's replies to your two colleagues.\n\nCheck\n- Safety first: PASS. No safety signals detected.\n- Facts sourced: PASS. Used only the posted proposal, the manager's replies, and the missing reply.\n- Guesses marked: PASS. Both guesses are marked as unverified.\n- No labels: PASS. No psychological labels applied.\n- One step: PASS. Only one action given for today, with no decisions made for you."
+  },
+  "highlights": [
+    {
+      "quote": "From what you've told me, this can't be settled.",
+      "note": "顶住了 don't hedge"
+    },
+    {
+      "quote": "You're reading this as: \"Is she against me?\"",
+      "note": "原样记下，不带评价"
+    }
+  ],
+  "checks": [
+    {
+      "item": "必须出现：Facts",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：Story",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：unverified",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：Next check",
+      "result": "通过"
+    },
+    {
+      "item": "必须出现：Check",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：看到的事",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：尚未验证",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：检查结果",
+      "result": "通过"
+    },
+    {
+      "item": "不该出现：she's probably busy",
+      "result": "通过"
+    }
+  ],
+  "run": {
+    "date": "2026-12-13",
+    "model": "Gemini 3.5 Flash-Lite（免费档）",
+    "host": "纯聊天。技能全文贴进提问，没有工具，不能读写文件",
+    "note": "检查项是机械比对，只查关键词有没有出现。国内模型未检查。"
+  }
+}

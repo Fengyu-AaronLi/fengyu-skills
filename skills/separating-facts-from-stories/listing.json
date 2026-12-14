@@ -1,0 +1,21 @@
+{
+  "display_name_zh": "事实和故事分开",
+  "display_name_en": "Separating Facts from Stories",
+  "one_liner_zh": "把一段焦虑的话拆成五栏，只给一件能核实的事",
+  "description_zh": "你把一件小事推成了一个结论，比如他已读不回就是不爱我了。这个技能把你的话分成看到的事、感受、你的解读、对对方动机的猜测和不知道的，再给一件今天就能核实的事。它不替对方编理由，也不替你下诊断或做决定。",
+  "description_en": "When a small event turns into a firm conclusion, this skill splits what you said into facts, feelings, your story, unverified guesses about the other person, and unknowns. Then it gives you one thing you can check today. It does not make up reasons for the other person, and it stays out of diagnoses and life decisions.",
+  "examples_zh": [
+    "他看了消息六个小时没回，是不是不爱我了？",
+    "老板在群里回了别人没回我，他是不是对我有意见？",
+    "帮我把这件事里的事实和我的想象分开"
+  ],
+  "examples_en": [
+    "He read my message six hours ago and still hasn't replied. Is he losing interest?",
+    "My manager answered everyone in the thread except me. Is she against me?",
+    "Help me separate the facts from my story here"
+  ],
+  "version": "1.0.0",
+  "author": "风谕 Fengyu (Aaron Li)",
+  "license": "CC-BY-NC-4.0",
+  "episode": 1
+}

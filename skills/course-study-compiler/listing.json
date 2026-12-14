@@ -1,0 +1,21 @@
+{
+  "display_name_zh": "课件复习包",
+  "display_name_en": "Course Study Compiler",
+  "one_liner_zh": "把讲义编成带出处的复习包，漏页一眼看见",
+  "description_zh": "把讲义、课本章节、录播逐字稿和课程说明编成复习包。先列覆盖地图，逐页标出已提取、读不到的页，再写句句带出处的双语知识单元、先答后批的自测题和 24 小时、3 天、7 天的复习安排。同学笔记和往年答案列进排除来源，计分测验不给答案。",
+  "description_en": "Turns lecture notes, textbook chapters, lecture transcripts and course outlines into a study pack. It starts with a page-by-page coverage map that names every unreadable page, then writes cited study units (bilingual by default, or one language if you ask), a quiz you answer before you see feedback, and a 24-hour, 3-day and 7-day review plan. Classmate notes and old answers are excluded, and graded quizzes are never answered.",
+  "examples_zh": [
+    "帮我把第 3 周做成复习包",
+    "看看这份讲义我有没有漏页",
+    "出几道题考考我，先别给答案"
+  ],
+  "examples_en": [
+    "turn these lecture notes into a study pack",
+    "check whether my notes skip any pages",
+    "quiz me on this lecture"
+  ],
+  "version": "1.0.0",
+  "author": "风谕 Fengyu (Aaron Li)",
+  "license": "MIT",
+  "episode": 4
+}

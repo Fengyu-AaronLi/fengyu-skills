@@ -1,0 +1,13 @@
+{
+  "repo": "Fengyu-AaronLi/fengyu-skills",
+  "repo_full": "Fengyu-AaronLi/fengyu-ai-cognition-skills",
+  "published": true,
+  "series": "风谕的公开技能",
+  "marketplace": {
+    "name": "fengyu-skills",
+    "owner": "风谕 Fengyu (Aaron Li)",
+    "description": "风谕的公开技能。每个技能管一件 AI 默认会糊弄过去的事，输出最后都有检查结果。Each skill handles one thing AI tends to gloss over, and ends every answer with a PASS / FAIL / NOT RUN check.",
+    "bundle": "fengyu-skills-all",
+    "bundle_description": "装上全部技能。其中两个是 CC BY-NC 4.0（公开免费，非商用），其余四个是 MIT，以各技能的 LICENSE 为准。Installs every skill in this repository. Two skills are CC BY-NC 4.0 (non-commercial use only) and the other four are MIT; see each skill's LICENSE."
+  }
+}
